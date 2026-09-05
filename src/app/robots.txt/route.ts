@@ -1,0 +1,2 @@
+import { loadManifest } from "@/lib/manifest";
+export async function GET() { try { const manifest = await loadManifest(); const rule = manifest.seo.robots?.includes("noindex") ? "Disallow: /" : "Allow: /"; return new Response(`User-agent: *\n${rule}\nSitemap: https://${manifest.site.canonical_domain}/sitemap.xml\n`, { headers: { "content-type": "text/plain; charset=utf-8" } }); } catch { return new Response("User-agent: *\nDisallow: /\n", { status: 503 }); } }

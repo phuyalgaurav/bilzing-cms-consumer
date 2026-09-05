@@ -1,0 +1,99 @@
+"use client";
+
+import { useId, useState } from "react";
+import type { Resource, ResourceField } from "@/lib/manifest";
+
+type PublicFormProps = {
+  moduleKey: string;
+  resource: Resource;
+  title: string;
+  description?: string;
+  submitLabel?: string;
+  options?: Record<string, Array<{ value: string; label: string; payload?: unknown }>>;
+  headingLevel?: "h1" | "h2";
+  defaults?: Record<string, string | number | boolean>;
+};
+
+function inputType(field: ResourceField) {
+  if (["email", "url", "number", "date", "time"].includes(field.type)) return field.type;
+  if (field.type === "datetime") return "datetime-local";
+  return "text";
+}
+
+function Field({ field, idPrefix, options, defaultValue }: { field: ResourceField; idPrefix: string; options?: Array<{ value: string; label: string; payload?: unknown }>; defaultValue?: string | number | boolean }) {
+  const id = `${idPrefix}-${field.key}`;
+  if (field.type === "json" && options?.length) {
+    return <fieldset className="form-wide form-options"><legend>{field.label}{field.required ? " *" : ""}</legend>{options.map((option) => <label key={option.value}><input name={field.key} type="checkbox" value={JSON.stringify(option.payload ?? { id: option.value })} /><span>{option.label}</span></label>)}</fieldset>;
+  }
+  if (field.type === "boolean") {
+    return <label className="form-check" htmlFor={id}><input id={id} name={field.key} type="checkbox" value="true" defaultChecked={defaultValue === true} /><span>{field.label}</span></label>;
+  }
+  if ((field.type === "select" && field.options?.length) || options?.length) {
+    const choices = options ?? field.options?.map(([value, label]) => ({ value, label })) ?? [];
+    return <label htmlFor={id}><span>{field.label}{field.required ? " *" : ""}</span><select id={id} name={field.key} required={field.required} defaultValue={defaultValue === undefined ? "" : String(defaultValue)}><option value="">Choose an option</option>{choices.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select>{field.help_text ? <small>{field.help_text}</small> : null}</label>;
+  }
+  if (field.type === "textarea" || field.type === "json") {
+    return <label className="form-wide" htmlFor={id}><span>{field.label}{field.required ? " *" : ""}</span><textarea id={id} name={field.key} required={field.required} rows={field.type === "json" ? 3 : 5} placeholder={field.type === "json" ? "Add the requested details" : undefined} defaultValue={defaultValue === undefined ? "" : String(defaultValue)} />{field.help_text ? <small>{field.help_text}</small> : null}</label>;
+  }
+  return <label htmlFor={id}><span>{field.label}{field.required ? " *" : ""}</span><input id={id} name={field.key} type={inputType(field)} required={field.required} min={field.key === "rating" ? 1 : undefined} max={field.key === "rating" ? 5 : undefined} defaultValue={defaultValue === undefined || typeof defaultValue === "boolean" ? "" : defaultValue} />{field.help_text ? <small>{field.help_text}</small> : null}</label>;
+}
+
+export function PublicForm({ moduleKey, resource, title, description, submitLabel = "Submit", options = {}, headingLevel = "h2", defaults = {} }: PublicFormProps) {
+  const idPrefix = useId().replaceAll(":", "");
+  const Heading = headingLevel;
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [message, setMessage] = useState("");
+  const allowed = new Set(resource.public_create_fields ?? []);
+  const fields = (resource.fields ?? []).filter((field) => allowed.has(field.key) && field.type !== "file");
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setState("sending");
+    setMessage("");
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const payload: Record<string, unknown> = {};
+    for (const field of fields) {
+      const raw = formData.get(field.key);
+      if (field.type === "json" && options[field.key]?.length) {
+        payload[field.key] = formData.getAll(field.key).flatMap((value) => {
+          if (typeof value !== "string") return [];
+          try { return [JSON.parse(value) as unknown]; } catch { return []; }
+        });
+        continue;
+      }
+      if (field.type === "boolean") payload[field.key] = raw === "true";
+      else if (typeof raw === "string" && raw.trim()) {
+        if (field.type === "number") payload[field.key] = Number(raw);
+        else if (field.type === "json") {
+          try { payload[field.key] = JSON.parse(raw); }
+          catch { payload[field.key] = raw; }
+        } else payload[field.key] = raw.trim();
+      }
+    }
+    const response = await fetch("/api/public-submit", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ module: moduleKey, resource: resource.key, payload }),
+    });
+    if (response.ok) {
+      form.reset();
+      setState("sent");
+      setMessage("Thank you. Your request has been received.");
+      return;
+    }
+    const body = await response.json().catch(() => ({})) as { detail?: string };
+    setState("error");
+    setMessage(body.detail ?? "We could not send this request. Please try again.");
+  }
+
+  if (!fields.length) return null;
+  return <section className="section form-section">
+    <div className="form-intro"><Heading>{title}</Heading>{description ? <p>{description}</p> : null}</div>
+    <form className="public-form" onSubmit={submit}>
+      <div className="form-grid">{fields.map((field) => <Field field={field} idPrefix={idPrefix} options={options[field.key]} defaultValue={defaults[field.key]} key={field.key} />)}</div>
+      <button type="submit" disabled={state === "sending"}>{state === "sending" ? "Sending…" : submitLabel}<span aria-hidden="true">↗</span></button>
+      {message ? <p className={`form-message ${state}`} role={state === "error" ? "alert" : "status"}>{message}</p> : null}
+    </form>
+  </section>;
+}

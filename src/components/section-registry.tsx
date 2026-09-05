@@ -1,0 +1,200 @@
+import Image from "next/image";
+import Link from "next/link";
+import { HeroFrame } from "@/components/hero-frame";
+import { PublicForm } from "@/components/public-form";
+import { SafeCmsImage } from "@/components/safe-cms-image";
+import type { Manifest, Resource, Section } from "@/lib/manifest";
+import { findCreateResource, findResource, publicRecords } from "@/lib/manifest";
+import { featureDetailHref } from "@/lib/public-features";
+
+type RecordValue = Record<string, unknown>;
+type ModulePresentation = { module: string; read?: string; create?: string };
+
+const sectionModules: Record<string, ModulePresentation> = {
+  products: { module: "product_catalog", read: "products" },
+  product: { module: "product_catalog", read: "products" },
+  product_categories: { module: "product_catalog", read: "product-categories" },
+  product_variants: { module: "product_catalog", read: "variants" },
+  services: { module: "service_catalog", read: "services" },
+  service: { module: "service_catalog", read: "services" },
+  service_categories: { module: "service_catalog", read: "service-categories" },
+  blog: { module: "blog", read: "posts" },
+  news: { module: "blog", read: "posts" },
+  authors: { module: "blog", read: "authors" },
+  blog_categories: { module: "blog", read: "categories" },
+  team: { module: "team_management", read: "team-members" },
+  departments: { module: "team_management", read: "departments" },
+  jobs: { module: "team_management", read: "job-postings" },
+  careers: { module: "team_management", read: "job-postings" },
+  reviews: { module: "reviews", read: "reviews" },
+  offers: { module: "offers", read: "offers" },
+  memberships: { module: "membership", read: "plans" },
+  membership: { module: "membership", read: "plans" },
+  membership_plans: { module: "membership", read: "plans" },
+  gallery: { module: "gallery", read: "gallery-items" },
+  albums: { module: "gallery", read: "albums" },
+  gallery_items: { module: "gallery", read: "gallery-items" },
+  projects: { module: "gallery", read: "projects" },
+  portfolio: { module: "gallery", read: "projects" },
+  locations: { module: "location_management", read: "locations" },
+  location: { module: "location_management", read: "locations" },
+  events: { module: "events", read: "events" },
+  event: { module: "events", read: "events" },
+  faq: { module: "faq", read: "faqs" },
+  faq_categories: { module: "faq", read: "faq-categories" },
+  rooms: { module: "room_management", read: "rooms" },
+  room: { module: "room_management", read: "rooms" },
+  room_types: { module: "room_management", read: "room-types" },
+  menu: { module: "menu_management", read: "menu-items" },
+  menu_sections: { module: "menu_management", read: "menu-sections" },
+  menu_items: { module: "menu_management", read: "menu-items" },
+  properties: { module: "property_listings", read: "properties" },
+  property: { module: "property_listings", read: "properties" },
+  booking: { module: "booking", read: "availability" },
+  appointments: { module: "booking", read: "availability" },
+  availability: { module: "booking", read: "availability" },
+  subscriptions: { module: "subscription", read: "plans" },
+  subscription_plans: { module: "subscription", read: "plans" },
+  admissions: { module: "admissions", read: "programs" },
+  programs: { module: "admissions", read: "programs" },
+  payments: { module: "payments", read: "payment-methods" },
+  payment_methods: { module: "payments", read: "payment-methods" },
+  delivery: { module: "delivery", read: "delivery-zones" },
+  delivery_zones: { module: "delivery", read: "delivery-zones" },
+  social_links: { module: "settings", read: "social-links" },
+  business_profile: { module: "settings", read: "business-profile" },
+  contact: { module: "contact_management", create: "inquiries" },
+  inquiry_form: { module: "contact_management", create: "inquiries" },
+  newsletter: { module: "notifications", create: "subscriptions" },
+  review_form: { module: "reviews", create: "reviews" },
+  membership_form: { module: "membership", create: "memberships" },
+  lead_form: { module: "crm", create: "leads" },
+  quote_request: { module: "quotation", create: "quote-requests" },
+  subscription_form: { module: "subscription", create: "subscriptions" },
+  event_registration: { module: "events", create: "registrations" },
+  booking_form: { module: "booking", create: "appointments" },
+  admission_form: { module: "admissions", create: "applications" },
+  property_inquiry: { module: "property_listings", create: "property-inquiries" },
+  order_form: { module: "orders", create: "orders" },
+  payment_request: { module: "payments", create: "payment-requests" },
+};
+
+export function sectionUsesFeature(section: Section, moduleKey: string, readKey?: string, createKey?: string) {
+  const configured = sectionModules[section.type];
+  const resolvedModule = section.module ?? configured?.module;
+  if (resolvedModule !== moduleKey) return false;
+  const resolvedRead = configured?.read ?? section.resource;
+  const resolvedCreate = configured?.create ?? section.resource;
+  return Boolean(
+    (readKey && resolvedRead === readKey)
+    || (createKey && resolvedCreate === createKey),
+  );
+}
+
+function text(value: unknown) { return typeof value === "string" ? value : ""; }
+function numeric(value: unknown) { return typeof value === "number" || (typeof value === "string" && value.trim() && !Number.isNaN(Number(value))) ? Number(value) : null; }
+function recordTitle(record: RecordValue) { return text(record.title) || text(record.name) || text(record.question) || text(record.author) || text(record.slug) || "Untitled"; }
+function recordBody(record: RecordValue) { return text(record.excerpt) || text(record.description) || text(record.comment) || text(record.answer) || text(record.body); }
+function items(section: Section) { return Array.isArray(section.props?.items) ? section.props.items.filter((item): item is RecordValue => Boolean(item) && typeof item === "object") : []; }
+function safeHref(value: unknown) { const href = text(value); return href.startsWith("/") || href.startsWith("https://") ? href : ""; }
+function mediaUrl(record: RecordValue) {
+  const value = text(record.image) || text(record.image_url) || text(record.cover_image) || text(record.thumbnail) || text(record.photo) || text(record.url) || text(record.src);
+  return value.startsWith("https://") || value.startsWith("http://localhost") ? value : "";
+}
+function money(record: RecordValue) {
+  const value = numeric(record.price) ?? numeric(record.amount) ?? numeric(record.rate);
+  if (value === null) return "";
+  const currency = text(record.currency) || "USD";
+  try { return new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 2 }).format(value); }
+  catch { return `${currency} ${value.toLocaleString()}`; }
+}
+function readableDate(value: unknown) {
+  const raw = text(value);
+  if (!raw) return "";
+  const date = new Date(raw);
+  return Number.isNaN(date.valueOf()) ? raw : new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
+}
+function metadata(record: RecordValue) {
+  const duration = numeric(record.duration);
+  const capacity = numeric(record.capacity);
+  const candidates = [money(record), text(record.role), text(record.category), readableDate(record.date || record.published_at), text(record.location), text(record.address), duration !== null ? `${duration} min` : "", capacity !== null ? `${capacity} places` : ""];
+  return candidates.filter(Boolean).slice(0, 3);
+}
+
+function CmsImage({ record, alt, priority = false }: { record: RecordValue; alt: string; priority?: boolean }) {
+  const src = mediaUrl(record);
+  return <SafeCmsImage src={src} alt={text(record.alt_text) || alt} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" priority={priority} className="media-wrap" placeholderClassName="media-placeholder" placeholder={alt.slice(0, 1)} />;
+}
+
+function SectionHeading({ section, eyebrow }: { section: Section; eyebrow?: string }) {
+  return <div className="section-heading">{eyebrow ? <p>{eyebrow}</p> : null}<h2>{section.title}</h2>{section.body ? <p className="section-lede">{section.body}</p> : null}</div>;
+}
+
+function ConfiguredCards({ section }: { section: Section }) {
+  return <section className="section"><SectionHeading section={section} /><div className="editorial-grid">{items(section).map((item, index) => <article className="editorial-card" key={text(item.id) || text(item.title) || index}><CmsImage record={item} alt={recordTitle(item)} /><div className="card-copy"><p className="item-index">{String(index + 1).padStart(2, "0")}</p><h3>{recordTitle(item)}</h3>{recordBody(item) ? <p>{recordBody(item)}</p> : null}</div></article>)}</div></section>;
+}
+
+function HeroSection({ manifest, section }: { manifest: Manifest; section: Section }) {
+  const props = section.props ?? {};
+  if (section.type === "custom_hero") return <HeroFrame context={{ site: manifest.site, theme: manifest.theme, branding: manifest.branding }} src={section.bundleUrl} source={text(props.source)} height={typeof props.height === "number" ? props.height : 520} />;
+  const href = safeHref(props.cta_href);
+  const ctaLabel = text(props.cta_label);
+  const secondaryHref = safeHref(props.secondary_href);
+  const secondaryLabel = text(props.secondary_label);
+  const image = mediaUrl(props);
+  if (!section.title && !section.body && !image && !(href && ctaLabel)) return null;
+  return <section className={`hero hero-${section.variant ?? "split"} ${image ? "hero-with-image" : "hero-without-image"}`}>
+    <div className="hero-copy">{text(props.eyebrow) ? <p className="eyebrow">{text(props.eyebrow)}</p> : null}{section.title ? <h1>{section.title}</h1> : null}{section.body ? <p className="hero-lede">{section.body}</p> : null}{href && ctaLabel || secondaryHref && secondaryLabel ? <div className="hero-actions">{href && ctaLabel ? <Link className="button-primary" href={href} data-bilzing-conversion={text(props.conversion) || "hero-cta"}>{ctaLabel}<span aria-hidden="true">↗</span></Link> : null}{secondaryHref && secondaryLabel ? <Link className="button-secondary" href={secondaryHref}>{secondaryLabel}</Link> : null}</div> : null}</div>
+    {image ? <div className="hero-visual"><Image src={image} alt={text(props.image_alt)} fill sizes="(max-width: 800px) 100vw, 50vw" priority unoptimized /></div> : null}
+  </section>;
+}
+
+function Rating({ value }: { value: number }) {
+  return <span className="rating" aria-label={`${value} out of 5 stars`}>{"★★★★★".slice(0, Math.max(0, Math.min(5, Math.round(value))))}</span>;
+}
+
+function ResourceCollection({ manifest, records, resource, moduleKey, heading, body }: { manifest: Manifest; records: RecordValue[]; resource: Resource; moduleKey: string; heading: string; body?: string }) {
+  if (resource.key === "faqs") return <section className="section faq-section"><div className="section-heading"><h2>{heading}</h2>{body ? <p className="section-lede">{body}</p> : null}</div><div className="faq-list">{records.map((record, index) => <details className="faq-item" key={text(record.slug) || index}><summary><span>{String(index + 1).padStart(2, "0")}</span>{recordTitle(record)}</summary><p>{text(record.answer) || recordBody(record)}</p></details>)}</div></section>;
+  if (resource.key === "locations") return <section className="section"><div className="section-heading"><h2>{heading}</h2>{body ? <p className="section-lede">{body}</p> : null}</div><div className="location-list">{records.map((record, index) => <article className="location" key={text(record.slug) || index}><p className="item-index">{String(index + 1).padStart(2, "0")}</p><div><h3>{recordTitle(record)}</h3><p>{text(record.address)}</p>{text(record.opening_hours) ? <p>{text(record.opening_hours)}</p> : null}</div>{text(record.phone) ? <a href={`tel:${text(record.phone)}`}>{text(record.phone)}</a> : null}</article>)}</div></section>;
+  return <section className={`section collection collection-${resource.key}`}><div className="section-heading"><h2>{heading}</h2>{body ? <p className="section-lede">{body}</p> : null}</div><div className="editorial-grid">{records.slice(0, 12).map((record, index) => {
+    const href = featureDetailHref(manifest, moduleKey, resource.key, record) || safeHref(record.url);
+    const rating = numeric(record.rating);
+    const meta = metadata(record);
+    return <article className="editorial-card" key={text(record.slug) || text(record.id) || index}><CmsImage record={record} alt={recordTitle(record)} /><div className="card-copy"><div className="card-kicker"><span>{String(index + 1).padStart(2, "0")}</span>{rating !== null ? <Rating value={rating} /> : null}</div><h3>{recordTitle(record)}</h3>{meta.length ? <ul className="record-meta">{meta.map((item) => <li key={item}>{item}</li>)}</ul> : null}{recordBody(record) ? <p>{recordBody(record)}</p> : null}{href ? <Link className="text-link" href={href}>View details <span aria-hidden="true">↗</span></Link> : null}</div></article>;
+  })}</div></section>;
+}
+
+async function ModuleSection({ manifest, section }: { manifest: Manifest; section: Section }) {
+  const configured = sectionModules[section.type];
+  const moduleKey = section.module ?? configured?.module;
+  if (!moduleKey) return <section className="section data-error" role="status"><h2>Unsupported section</h2><p>Section type “{section.type}” is not registered.</p></section>;
+  const readKey = section.resource ?? configured?.read;
+  const readResource = findResource(manifest, moduleKey, readKey);
+  const createResource = findCreateResource(manifest, moduleKey, configured?.create ?? (!readResource ? section.resource : undefined));
+  let records: RecordValue[] = [];
+  let readError = "";
+  if (readResource) {
+    try { records = await publicRecords(manifest, moduleKey, readResource.key) as RecordValue[]; }
+    catch (cause) { readError = cause instanceof Error ? cause.message : "CMS content could not be loaded."; }
+  }
+  const moduleName = manifest.modules.find((item) => item.key === moduleKey)?.name ?? moduleKey.replaceAll("_", " ");
+  return <>
+    {readError ? <section className="section data-error" role="status"><h2>{section.title ?? moduleName}</h2><p>{readError}</p></section> : null}
+    {readResource && records.length ? <ResourceCollection manifest={manifest} records={records} resource={readResource} moduleKey={moduleKey} heading={section.title ?? moduleName} body={section.body} /> : null}
+    {createResource ? <PublicForm moduleKey={moduleKey} resource={createResource} title={section.title ?? moduleName} description={section.body} submitLabel={text(section.props?.submit_label) || "Submit"} /> : null}
+    {!readResource && !createResource && !readError ? <section className="section data-error" role="status"><h2>{section.title ?? moduleName}</h2><p>This public feature is not enabled for the site.</p></section> : null}
+  </>;
+}
+
+export async function SectionRegistry({ manifest, section }: { manifest: Manifest; section: Section }) {
+  let content: React.ReactNode;
+  if (section.type === "hero" || section.type === "custom_hero") content = <HeroSection manifest={manifest} section={section} />;
+  else if (["rich_text", "about"].includes(section.type)) content = <section className="section prose">{text(section.props?.eyebrow) ? <p className="eyebrow">{text(section.props?.eyebrow)}</p> : null}<h2>{section.title}</h2>{section.body?.split("\n").filter(Boolean).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</section>;
+  else if (["feature_grid", "testimonials", "logo_cloud", "grid", "columns", "stack"].includes(section.type)) content = <ConfiguredCards section={section} />;
+  else if (section.type === "faq" && items(section).length) content = <section className="section faq-section"><SectionHeading section={section} /><div className="faq-list">{items(section).map((item, index) => <details className="faq-item" key={text(item.id) || index}><summary><span>{String(index + 1).padStart(2, "0")}</span>{text(item.question) || recordTitle(item)}</summary><p>{text(item.answer) || text(item.body)}</p></details>)}</div></section>;
+  else if (section.type === "image") { const src = mediaUrl(section.props ?? {}); content = src ? <section className="section media-section"><div className="standalone-media"><Image src={src} alt={text(section.props?.alt) || section.title || ""} fill sizes="100vw" unoptimized /></div>{section.body ? <p>{section.body}</p> : null}</section> : null; }
+  else if (section.type === "cta") { const href = safeHref(section.props?.href); const label = text(section.props?.label); content = <section className="section cta">{text(section.props?.eyebrow) ? <p className="eyebrow">{text(section.props?.eyebrow)}</p> : null}<h2>{section.title}</h2><p>{section.body}</p>{href && label ? <Link className="button-primary" href={href} data-bilzing-conversion={text(section.props?.conversion) || "cta"}>{label}<span aria-hidden="true">↗</span></Link> : null}</section>; }
+  else if (section.type === "spacer") content = <div aria-hidden="true" style={{ height: typeof section.props?.height === "number" ? section.props.height : 32 }} />;
+  else content = <ModuleSection manifest={manifest} section={section} />;
+  return <div className="section-anchor" id={section.id}>{content}</div>;
+}
