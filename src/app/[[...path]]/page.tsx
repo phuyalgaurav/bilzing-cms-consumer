@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { Analytics } from "@/components/analytics";
+import { HomeHighlights } from "@/components/home-highlights";
 import { SiteAccessForm } from "@/components/site-access-form";
 import { PublicFeaturePage } from "@/components/public-feature-page";
 import { Breadcrumbs, PageJourney } from "@/components/page-journey";
@@ -10,6 +11,7 @@ import { SiteBrand, SiteHeader } from "@/components/site-header";
 import type { Manifest } from "@/lib/manifest";
 import { loadManifest, ManifestRequestError, publicRecords, requestHost } from "@/lib/manifest";
 import { resolvePublicFeature } from "@/lib/public-features";
+import { sampleContentEnabled } from "@/lib/sample-content";
 
 export const dynamic = "force-dynamic";
 type PageProps = { params: Promise<{ path?: string[] }>; searchParams: Promise<{ preview?: string }> };
@@ -88,6 +90,9 @@ async function SiteFooter({ manifest }: { manifest: Manifest }) {
 
 function themeStyles(manifest: Manifest) {
   const theme = { ...manifest.branding, ...manifest.theme };
+  // Older manifests contain admin layout choices, which are not CSS lengths.
+  if (["wide", "full"].includes(theme.content_width)) theme.content_width = "100%";
+  if (theme.content_width === "narrow") theme.content_width = "960px";
   const supported: Record<string, string> = {
     primary_color: "--primary-color", secondary_color: "--secondary-color", accent_color: "--accent-color",
     background_color: "--background-color", surface_color: "--surface-color", text_color: "--text-color",
@@ -168,7 +173,10 @@ export default async function Page({ params, searchParams }: PageProps) {
     <main className="content">
       <Breadcrumbs manifest={manifest} path={path} title={page.title} />
       {!startsWithHero ? <section className="page-intro"><h1>{page.title}</h1>{page.excerpt ? <p>{page.excerpt}</p> : null}</section> : null}
-      {page.sections.map((section) => <SectionRegistry key={section.id} manifest={manifest} section={section} />)}
+      {page.sections.map((section, index) => <div key={section.id}>
+        <SectionRegistry manifest={manifest} section={section} />
+        {path === "/" && sampleContentEnabled(manifest) && index === 0 && page.sections.every((item) => ["hero", "custom_hero", "contact"].includes(item.type)) ? <HomeHighlights manifest={manifest} /> : null}
+      </div>)}
       {pageFeature && !featureAlreadyPlaced ? <PublicFeaturePage manifest={manifest} feature={pageFeature} embedded includeRead={!readAlreadyPlaced} includeCreate={!createAlreadyPlaced} /> : null}
       <PageJourney manifest={manifest} path={path} />
     </main>

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SampleNotice } from "./sample-notice";
+import { sampleRecords } from "@/lib/sample-content";
 import { PublicForm } from "@/components/public-form";
 import { SafeCmsImage } from "@/components/safe-cms-image";
 import type { Manifest, Resource } from "@/lib/manifest";
@@ -49,6 +51,7 @@ function FeatureNavigation({ manifest, feature }: { manifest: Manifest; feature:
 
 function FeatureImage({ record, sizes = "(max-width: 760px) 100vw, 33vw", priority = false }: { record: PublicRecord; sizes?: string; priority?: boolean }) {
   const src = media(record);
+  if (!src) return null;
   return <SafeCmsImage src={src} alt={text(record.alt_text) || title(record)} sizes={sizes} priority={priority} className="feature-image" placeholderClassName="feature-image-placeholder" placeholder={title(record).slice(0, 1)} />;
 }
 
@@ -103,28 +106,32 @@ async function optionSets(manifest: Manifest, feature: ResolvedPublicFeature) {
   return Object.fromEntries(results) as Record<string, SelectOption[]>;
 }
 
-export async function PublicFeaturePage({ manifest, feature, embedded = false, includeRead = true, includeCreate = true }: { manifest: Manifest; feature: ResolvedPublicFeature; embedded?: boolean; includeRead?: boolean; includeCreate?: boolean }) {
+export async function PublicFeaturePage({ manifest, feature, embedded = false, includeRead = true, includeCreate = true, limit }: { manifest: Manifest; feature: ResolvedPublicFeature; embedded?: boolean; includeRead?: boolean; includeCreate?: boolean; limit?: number }) {
   const readResource = includeRead && feature.showRead !== false && feature.read ? manifestResource(manifest, feature.module, feature.read, "read") : null;
   const createResource = includeCreate && feature.showCreate !== false && feature.create ? manifestResource(manifest, feature.module, feature.create, "create") : null;
   const recordsPromise = readResource
     ? publicRecords(manifest, feature.module, readResource.key).then((value) => ({ records: value as PublicRecord[], error: "" })).catch((cause: unknown) => ({ records: [] as PublicRecord[], error: cause instanceof Error ? cause.message : "Published content could not be loaded." }))
     : Promise.resolve({ records: [] as PublicRecord[], error: "" });
   const optionsPromise = createResource ? optionSets(manifest, feature) : Promise.resolve({} as Record<string, SelectOption[]>);
-  const [{ records, error: readError }, options] = await Promise.all([recordsPromise, optionsPromise]);
+  const [{ records: publishedRecords, error: readError }, options] = await Promise.all([recordsPromise, optionsPromise]);
+  const examples = !readError && !publishedRecords.length && readResource ? sampleRecords(manifest, readResource.key) : [];
+  const records = publishedRecords.length ? publishedRecords : examples;
   if (feature.identifier) {
     const record = records.find((item) => recordIdentifier(item) === feature.identifier);
     if (!record) return null;
     return <>
+      {examples.length ? <SampleNotice /> : null}
       <FeatureNavigation manifest={manifest} feature={feature} />
       <FeatureDetail feature={feature} record={record} />
-      {createResource ? <PublicForm moduleKey={feature.module} resource={createResource} title={feature.submitLabel ?? feature.title} description={feature.description} submitLabel={feature.submitLabel} options={options} defaults={detailDefaults(feature, record)} /> : null}
+      {createResource && !examples.length ? <PublicForm moduleKey={feature.module} resource={createResource} title={feature.submitLabel ?? feature.title} description={feature.description} submitLabel={feature.submitLabel} options={options} defaults={detailDefaults(feature, record)} /> : null}
     </>;
   }
   return <>
     {readResource && !embedded ? <header className="feature-intro"><p className="eyebrow">{manifest.site.name}</p><h1>{feature.title}</h1><p>{feature.description}</p></header> : null}
     <FeatureNavigation manifest={manifest} feature={feature} />
+    {examples.length ? <SampleNotice /> : null}
     {readError ? <section className="section data-error" role="status"><h2>Content unavailable</h2><p>{readError}</p></section> : null}
-    {readResource && !readError ? <FeatureList manifest={manifest} feature={feature} resource={readResource} records={records} /> : null}
+    {readResource && !readError ? <FeatureList manifest={manifest} feature={feature} resource={readResource} records={limit ? records.slice(0, limit) : records} /> : null}
     {createResource ? <PublicForm moduleKey={feature.module} resource={createResource} title={feature.submitLabel ?? feature.title} description={feature.description} submitLabel={feature.submitLabel} options={options} headingLevel={embedded || readResource ? "h2" : "h1"} /> : null}
   </>;
 }

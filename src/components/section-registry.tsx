@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { SampleNotice } from "./sample-notice";
+import { sampleRecords, sampleStarterSection } from "@/lib/sample-content";
 import Link from "next/link";
 import { HeroFrame } from "@/components/hero-frame";
 import { PublicForm } from "@/components/public-form";
@@ -123,6 +125,7 @@ function metadata(record: RecordValue) {
 
 function CmsImage({ record, alt, priority = false }: { record: RecordValue; alt: string; priority?: boolean }) {
   const src = mediaUrl(record);
+  if (!src) return null;
   return <SafeCmsImage src={src} alt={text(record.alt_text) || alt} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" priority={priority} className="media-wrap" placeholderClassName="media-placeholder" placeholder={alt.slice(0, 1)} />;
 }
 
@@ -178,7 +181,10 @@ async function ModuleSection({ manifest, section }: { manifest: Manifest; sectio
     catch (cause) { readError = cause instanceof Error ? cause.message : "CMS content could not be loaded."; }
   }
   const moduleName = manifest.modules.find((item) => item.key === moduleKey)?.name ?? moduleKey.replaceAll("_", " ");
+  const examples = !readError && !records.length && readResource ? sampleRecords(manifest, readResource.key) : [];
+  if (examples.length) records = examples;
   return <>
+    {examples.length ? <SampleNotice /> : null}
     {readError ? <section className="section data-error" role="status"><h2>{section.title ?? moduleName}</h2><p>{readError}</p></section> : null}
     {readResource && records.length ? <ResourceCollection manifest={manifest} records={records} resource={readResource} moduleKey={moduleKey} heading={section.title ?? moduleName} body={section.body} /> : null}
     {createResource ? <PublicForm moduleKey={moduleKey} resource={createResource} title={section.title ?? moduleName} description={section.body} submitLabel={text(section.props?.submit_label) || "Submit"} /> : null}
@@ -187,6 +193,8 @@ async function ModuleSection({ manifest, section }: { manifest: Manifest; sectio
 }
 
 export async function SectionRegistry({ manifest, section }: { manifest: Manifest; section: Section }) {
+  const sample = sampleStarterSection(manifest, section);
+  if (sample) section = sample;
   let content: React.ReactNode;
   if (section.type === "hero" || section.type === "custom_hero") content = <HeroSection manifest={manifest} section={section} />;
   else if (["rich_text", "about"].includes(section.type)) content = <section className="section prose">{text(section.props?.eyebrow) ? <p className="eyebrow">{text(section.props?.eyebrow)}</p> : null}<h2>{section.title}</h2>{section.body?.split("\n").filter(Boolean).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</section>;
@@ -196,5 +204,5 @@ export async function SectionRegistry({ manifest, section }: { manifest: Manifes
   else if (section.type === "cta") { const href = safeHref(section.props?.href); const label = text(section.props?.label); content = <section className="section cta">{text(section.props?.eyebrow) ? <p className="eyebrow">{text(section.props?.eyebrow)}</p> : null}<h2>{section.title}</h2><p>{section.body}</p>{href && label ? <Link className="button-primary" href={href} data-bilzing-conversion={text(section.props?.conversion) || "cta"}>{label}<span aria-hidden="true">↗</span></Link> : null}</section>; }
   else if (section.type === "spacer") content = <div aria-hidden="true" style={{ height: typeof section.props?.height === "number" ? section.props.height : 32 }} />;
   else content = <ModuleSection manifest={manifest} section={section} />;
-  return <div className="section-anchor" id={section.id}>{content}</div>;
+  return <div className="section-anchor" id={section.id}>{sample ? <SampleNotice /> : null}{content}</div>;
 }

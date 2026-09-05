@@ -20,16 +20,20 @@ const actionPriority = [
   "/payment",
 ];
 
-function safeHref(value: unknown): value is string {
-  return typeof value === "string" && (value.startsWith("/") || value.startsWith("https://"));
+export function safeHref(value: unknown): value is string {
+  return typeof value === "string" && !/[\\\s\u0000-\u001f]/.test(value)
+    && ((value.startsWith("/") && !value.startsWith("//")) || value.startsWith("https://"));
 }
 
 export function siteNavigationLinks(manifest: Manifest): SiteNavLink[] {
   const features = manifestFeatures(manifest).filter((feature) => featureEnabled(manifest, feature));
   const featureByPath = new Map(features.map((feature) => [feature.path, feature]));
+  const knownPaths = new Set([...manifest.pages.map((page) => page.path), ...features.map((feature) => feature.path)]);
   const configured = (manifest.navigation.main ?? []).flatMap((item) => {
     if (!safeHref(item.href)) return [];
+    if (item.href.startsWith("/") && !knownPaths.has(item.href.split(/[?#]/)[0])) return [];
     const feature = featureByPath.get(item.href);
+    if (feature?.showInNavigation === false) return [];
     return [{
       label: item.label || feature?.navigationLabel || feature?.title || item.href,
       href: item.href,
@@ -41,7 +45,14 @@ export function siteNavigationLinks(manifest: Manifest): SiteNavLink[] {
     ? configured
     : manifest.pages.map((page) => ({ label: page.title, href: page.path }));
   const seen = new Set(source.map((item) => item.href));
-  for (const feature of features) {
+  // Preserve the editor's explicit ordering; surface browseable content before
+  // automatically discovered utility forms in the remaining space.
+  const contentPriority = ["products", "services", "menu-items", "projects", "posts", "gallery-items", "events"];
+  const navigationRank = (feature: (typeof features)[number]) => {
+    const priority = contentPriority.indexOf(feature.read ?? "");
+    return priority >= 0 ? priority : feature.read && feature.showRead !== false ? 20 : 30;
+  };
+  for (const feature of [...features].sort((a, b) => navigationRank(a) - navigationRank(b))) {
     if (feature.showInNavigation === false || seen.has(feature.path)) continue;
     source.push({
       label: feature.navigationLabel || feature.title,
@@ -51,7 +62,7 @@ export function siteNavigationLinks(manifest: Manifest): SiteNavLink[] {
     });
     seen.add(feature.path);
   }
-  return source;
+  return source.filter((item, index) => source.findIndex((other) => other.href === item.href) === index);
 }
 
 export function primaryAction(links: SiteNavLink[]) {
@@ -63,17 +74,16 @@ export function primaryAction(links: SiteNavLink[]) {
 }
 
 export function isCurrentLink(link: SiteNavLink, pathname: string) {
-  return link.href === pathname
-    || Boolean(link.href !== "/" && link.href.startsWith("/") && pathname.startsWith(`${link.href}/`));
+  const href = link.href.split(/[?#]/)[0].replace(/\/$/, "") || "/";
+  return href === pathname
+    || Boolean(href !== "/" && href.startsWith("/") && pathname.startsWith(`${href}/`));
 }
 
 export function topLevelLinks(links: SiteNavLink[]) {
   const internalPaths = new Set(links.filter((item) => item.href.startsWith("/")).map((item) => item.href));
   return links.filter((item) => {
     if (!item.href.startsWith("/") || item.href === "/") return true;
-    const segments = item.href.split("/").filter(Boolean);
-    if (segments.length < 2) return true;
-    return !internalPaths.has(`/${segments[0]}`);
+    return ![...internalPaths].some((parent) => parent !== "/" && parent !== item.href && item.href.startsWith(`${parent}/`));
   });
 }
 

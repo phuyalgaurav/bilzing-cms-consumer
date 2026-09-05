@@ -2,6 +2,22 @@
 
 One Next.js runtime renders every public tenant site from the hostname-resolved Django `SiteManifest`. It contains no tenant-specific content or routing.
 
+## Empty-site previews
+
+Demo and local tenant hostnames show clearly labeled sample records for supported
+empty collections (including services, products, menus, news, team, portfolio,
+offers and FAQs). Published records replace samples automatically. Failed API
+reads remain errors, not sample content. Samples are never inserted into Django,
+used as transaction choices, or shown on customer custom domains. Set
+`CMS_SAMPLE_CONTENT=false` to disable this fallback. The demo hostname suffix
+defaults to `demo.bilzing.com`; use `CMS_DEMO_DOMAIN` for another deployment.
+Minimal starter demo homepages
+also show highlights from enabled public collections; custom page compositions
+and React heroes remain CMS-owned.
+
+Run `npm test` for navigation, sample isolation and public-submission regression
+checks. These use mocked submissions and do not create production records.
+
 The consumer is deliberately presentation-only. Django and the tenant admin
 own enabled modules, page composition, section order, copy, hero content, CTA
 content, links, labels, theme tokens, access policy, and publication state. The
@@ -41,8 +57,8 @@ customers, inventory, invoices and documents never become public pages.
 Enabled visitor routes are included in primary navigation by default. The
 tenant Website editor can hide individual routes or change their labels. The
 consumer derives a hierarchy from those routes: related paths sit beneath their
-parent journey, the highest-priority transaction route becomes the single
-header action, and larger module sets move into an `Explore` panel. Mobile
+parent journey, an explicitly configured hero CTA can become the single
+header action, and overflow routes move into a `More` panel. Mobile
 navigation always exposes every visible parent and child route. Inner pages add
 backend-derived breadcrumbs and contextual next steps, while the home page
 offers a route overview. None of these navigation surfaces invent tenant copy,
