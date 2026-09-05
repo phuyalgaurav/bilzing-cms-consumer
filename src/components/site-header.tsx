@@ -31,7 +31,9 @@ export function SiteHeader({ manifest, path }: { manifest: Manifest; path: strin
   const links = siteNavigationLinks(manifest);
   const action = primaryAction(links);
   const topLinks = topLevelLinks(links).filter((item) => item.href !== action?.href);
-  const visibleLinks = topLinks.slice(0, 3);
+  // Keep the persistent header deliberately quiet. Everything else is still
+  // available through Browse and is driven from the tenant manifest.
+  const visibleLinks = topLinks.slice(0, 1);
   const browseLinks = topLinks;
   const hasBrowseMenu = links.length > visibleLinks.length;
 
@@ -41,7 +43,7 @@ export function SiteHeader({ manifest, path }: { manifest: Manifest; path: strin
       <nav className="desktop-nav" aria-label="Primary navigation">
         {visibleLinks.map((item) => <NavLink key={item.href} item={item} path={path} />)}
         {hasBrowseMenu ? <details className="nav-explore">
-          <summary className={browseLinks.some((item) => isCurrentLink(item, path)) ? "active" : ""}>All pages<span aria-hidden="true">+</span></summary>
+          <summary className={browseLinks.some((item) => isCurrentLink(item, path)) ? "active" : ""}>Browse<span aria-hidden="true">+</span></summary>
           <div className="nav-explore-panel">
             <div className="nav-explore-heading"><span>Site navigation</span><strong>Every page currently available</strong></div>
             <div className="nav-explore-grid">{browseLinks.map((item) => <div key={item.href} className="nav-explore-group"><NavLink item={item} path={path} className="described" />{childLinks(links, item).map((child) => <NavLink key={child.href} item={child} path={path} />)}</div>)}</div>

@@ -3,9 +3,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Manifest } from "@/lib/manifest";
 import { buildHeroDocument } from "@/lib/hero-sandbox";
 
-const allowedMethods = new Set(["bilzing.site.get", "bilzing.navigation.go", "bilzing.analytics.track", "bilzing.frame.resize"]);
+const allowedMethods = new Set(["bilzing.site.get", "bilzing.cta.get", "bilzing.cta.activate", "bilzing.navigation.go", "bilzing.analytics.track", "bilzing.frame.resize"]);
 
-type HeroSiteContext = Pick<Manifest, "site" | "theme" | "branding">;
+type HeroSiteContext = Pick<Manifest, "site" | "theme" | "branding" | "hero">;
 
 export function HeroFrame({ context, src = "", source = "", height = 520 }: { context: HeroSiteContext; src?: string; source?: string; height?: number }) {
   const frame = useRef<HTMLIFrameElement>(null);
@@ -20,6 +20,13 @@ export function HeroFrame({ context, src = "", source = "", height = 520 }: { co
       if (!message.id || !message.method || !allowedMethods.has(message.method)) return;
       const targetOrigin = source ? "*" : origin;
       if (message.method === "bilzing.site.get") frame.current?.contentWindow?.postMessage({ id: message.id, result: context }, targetOrigin);
+      if (message.method === "bilzing.cta.get") frame.current?.contentWindow?.postMessage({ id: message.id, result: { label: context.hero.cta_label ?? "", href: context.hero.cta_href ?? "" } }, targetOrigin);
+      if (message.method === "bilzing.cta.activate") {
+        const href = context.hero.cta_href ?? "";
+        if (href.startsWith("/") && !href.startsWith("//")) window.location.assign(href);
+        else if (href.startsWith("https://")) window.location.assign(href);
+        else frame.current?.contentWindow?.postMessage({ id: message.id, error: "This hero has no configured CTA destination." }, targetOrigin);
+      }
       if (message.method === "bilzing.navigation.go") {
         const href = message.params?.href ?? "";
         if (href.startsWith("/") && !href.startsWith("//")) window.location.assign(href);

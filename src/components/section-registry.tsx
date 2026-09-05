@@ -136,7 +136,7 @@ function ConfiguredCards({ section }: { section: Section }) {
 
 function HeroSection({ manifest, section }: { manifest: Manifest; section: Section }) {
   const props = section.props ?? {};
-  if (section.type === "custom_hero") return <HeroFrame context={{ site: manifest.site, theme: manifest.theme, branding: manifest.branding }} src={section.bundleUrl} source={text(props.source)} height={typeof props.height === "number" ? props.height : 520} />;
+  if (section.type === "custom_hero") return <HeroFrame context={{ site: manifest.site, theme: manifest.theme, branding: manifest.branding, hero: manifest.hero }} src={section.bundleUrl} source={text(props.source)} height={typeof props.height === "number" ? props.height : 520} />;
   const href = safeHref(props.cta_href);
   const ctaLabel = text(props.cta_label);
   const secondaryHref = safeHref(props.secondary_href);

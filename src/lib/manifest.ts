@@ -35,7 +35,7 @@ export type Manifest = {
   navigation: Record<string, Array<{ label?: string; href?: string }>>;
   footer: { text?: string; links?: Array<{ label?: string; href?: string }> };
   seo: { title?: string; description?: string; favicon_url?: string; robots?: string };
-  hero: { version?: string; sdk_version?: string };
+  hero: { version?: string; sdk_version?: string; cta_label?: string; cta_href?: string };
   pages: ManifestPage[];
   features?: PublicFeature[];
   modules: Array<{ key: string; name?: string; description?: string; resources: Resource[] }>;
