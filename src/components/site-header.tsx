@@ -1,86 +1,83 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Manifest } from "@/lib/manifest";
-import {
-  childLinks,
-  isCurrentLink,
-  safeHref,
-  siteNavigationLinks,
-  topLevelLinks,
-  type SiteNavLink,
-} from "@/lib/site-navigation";
+import { isCurrentLink, navigationGroups, safeHref, siteNavigationLinks, topLevelLinks, type SiteNavLink } from "@/lib/site-navigation";
 
 export function SiteBrand({ manifest }: { manifest: Manifest }) {
   const logo = manifest.branding.logo_url;
   return <Link href="/" className="brand" aria-label={`${manifest.site.name} home`}>
     {logo?.startsWith("https://") || logo?.startsWith("http://localhost")
       ? <Image src={logo} alt="" width={160} height={48} unoptimized />
-      : <><span className="brand-mark" aria-hidden="true">{manifest.site.name.slice(0, 1)}</span><span>{manifest.site.name}</span></>}
+      : <><span className="brand-mark" aria-hidden="true">{manifest.site.name.slice(0, 1)}</span><span className="brand-name">{manifest.site.name}</span></>}
   </Link>;
 }
 
-function NavLink({ item, path, className = "" }: { item: SiteNavLink; path: string; className?: string }) {
+function NavLink({ item, path, className = "", onNavigate }: { item: SiteNavLink; path: string; className?: string; onNavigate?: () => void }) {
   const active = isCurrentLink(item, path);
-  return <Link className={`${className} ${active ? "active" : ""}`.trim()} aria-label={item.label} aria-current={active ? "page" : undefined} href={item.href}>
+  return <Link className={`${className} ${active ? "active" : ""}`.trim()} aria-current={active ? "page" : undefined} href={item.href} onClick={onNavigate}>
     <span>{item.label}</span>
-    {item.description && className.includes("described") ? <small>{item.description}</small> : null}
   </Link>;
 }
 
 export function SiteHeader({ manifest, path }: { manifest: Manifest; path: string }) {
-  const header = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const close = () => header.current?.querySelectorAll("details[open]").forEach((item) => item.removeAttribute("open"));
-    const outside = (event: PointerEvent) => { if (!header.current?.contains(event.target as Node)) close(); };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      const summary = header.current?.querySelector<HTMLDetailsElement>("details[open]")?.querySelector("summary");
-      close(); summary?.focus();
-    };
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape);
-    return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
-  }, []);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const dialogId = useId();
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
   const links = siteNavigationLinks(manifest);
   const action = safeHref(manifest.hero.cta_href) && manifest.hero.cta_label
     ? { href: manifest.hero.cta_href, label: manifest.hero.cta_label } : undefined;
-  const topLinks = topLevelLinks(links).filter((item) => item.href !== action?.href);
-  // Keep configured links prominent; overflow retains every remaining route.
-  const visibleLinks = topLinks.slice(0, 5);
-  const browseLinks = topLinks.slice(5);
-  const hasBrowseMenu = browseLinks.length > 0;
+  const directoryLinks = action && !links.some((item) => item.href === action.href) ? [...links, action] : links;
+  const primary = topLevelLinks(links).filter((item) => item.href !== action?.href).slice(0, 5);
+  const groups = navigationGroups(directoryLinks, query);
+  const count = groups.reduce((total, group) => total + 1 + group.children.length, 0);
 
-  return <header ref={header} className="site-header" onClick={(event) => {
-    if ((event.target as HTMLElement).closest("a")) header.current?.querySelectorAll("details[open]").forEach((item) => item.removeAttribute("open"));
-  }}>
+  function closeDirectory() { dialog.current?.close(); }
+  function openDirectory() {
+    setQuery("");
+    dialog.current?.showModal();
+    setOpen(true);
+    search.current?.focus();
+  }
+
+  return <header className="site-header">
+    <a className="skip-link" href="#main-content">Skip to content</a>
     <div className="nav-shell">
       <SiteBrand manifest={manifest} />
       <nav className="desktop-nav" aria-label="Primary navigation">
-        {visibleLinks.map((item) => {
-          const children = childLinks(links, item);
-          return children.length ? <details key={item.href} className="nav-cluster"><summary className={isCurrentLink(item, path) ? "active" : ""}>{item.label}<span aria-hidden="true">+</span></summary><div className="nav-cluster-panel"><NavLink item={item} path={path} />{children.map((child) => <NavLink key={child.href} item={child} path={path} />)}</div></details> : <NavLink key={item.href} item={item} path={path} />;
-        })}
-        {hasBrowseMenu ? <details className="nav-explore">
-          <summary className={browseLinks.some((item) => isCurrentLink(item, path)) ? "active" : ""}>More<span aria-hidden="true">+</span></summary>
-          <div className="nav-explore-panel">
-            <div className="nav-explore-heading"><strong>Explore more</strong></div>
-            <div className="nav-explore-grid">{browseLinks.map((item) => <div key={item.href} className="nav-explore-group"><NavLink item={item} path={path} className="described" />{childLinks(links, item).map((child) => <NavLink key={child.href} item={child} path={path} />)}</div>)}</div>
-          </div>
-        </details> : null}
+        {primary.map((item) => <NavLink item={item} path={path} key={item.href} />)}
       </nav>
-      {action ? <NavLink item={action} path={path} className="nav-action" /> : null}
-      <details className="mobile-menu">
-        <summary aria-label="Open navigation"><span>Menu</span><i aria-hidden="true"><b /><b /></i></summary>
-        <div className="mobile-menu-panel">
-          <div className="mobile-menu-head"><SiteBrand manifest={manifest} /><span>Navigation</span></div>
-          <nav aria-label="Mobile navigation">
-            {topLevelLinks(links).map((item) => <div className="mobile-nav-group" key={item.href}><NavLink item={item} path={path} />{childLinks(links, item).map((child) => <NavLink key={child.href} item={child} path={path} className="mobile-nav-child" />)}</div>)}
-          </nav>
-        </div>
-      </details>
+      <div className="header-actions">
+        {action ? <NavLink item={action} path={path} className="nav-action" /> : null}
+        {directoryLinks.length ? <button ref={trigger} type="button" className="directory-trigger" aria-haspopup="dialog" aria-controls={dialogId} aria-expanded={open} onClick={openDirectory}>
+          <span className="directory-label-desktop">All pages</span><span className="directory-label-mobile">Menu</span><span aria-hidden="true">☰</span>
+        </button> : null}
+      </div>
     </div>
+    <dialog ref={dialog} id={dialogId} className="site-directory" aria-labelledby={`${dialogId}-title`} onClose={() => { setOpen(false); trigger.current?.focus(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) closeDirectory(); }}
+      onKeyDown={(event) => { if (event.key === "Escape") closeDirectory(); }}>
+      <div className="directory-content">
+        <div className="directory-heading">
+          <div><p>{manifest.site.name}</p><h2 id={`${dialogId}-title`}>Explore the site</h2></div>
+          <button type="button" className="directory-close" aria-label="Close navigation" onClick={closeDirectory}>Close <span aria-hidden="true">×</span></button>
+        </div>
+        <label className="directory-search"><span>Find a page</span><input ref={search} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search pages…" autoComplete="off" /></label>
+        <p className="directory-count" role="status">{count} {count === 1 ? "page" : "pages"}{query.trim() ? " found" : " to explore"}</p>
+        {groups.length ? <nav className="directory-grid" aria-label="All site pages">{groups.map(({ parent, children }) =>
+          <div className="directory-group" key={parent.href}>
+            <Link href={parent.href} aria-current={isCurrentLink(parent, path) ? "page" : undefined} onClick={closeDirectory} className="directory-page">
+              <strong>{parent.label}</strong><span aria-hidden="true">→</span>{parent.description ? <small>{parent.description}</small> : null}
+            </Link>
+            {children.length ? <div className="directory-children">{children.map((child) => <NavLink item={child} path={path} key={child.href} onNavigate={closeDirectory} />)}</div> : null}
+          </div>
+        )}</nav> : <div className="directory-empty"><h3>No matching pages</h3><p>Try another word, or browse all available pages.</p><button type="button" onClick={() => { setQuery(""); search.current?.focus(); }}>Show all pages</button></div>}
+      </div>
+    </dialog>
   </header>;
 }

@@ -91,3 +91,14 @@ export function childLinks(links: SiteNavLink[], parent: SiteNavLink) {
   if (!parent.href.startsWith("/") || parent.href === "/") return [];
   return links.filter((item) => item.href !== parent.href && item.href.startsWith(`${parent.href}/`));
 }
+
+export function navigationGroups(links: SiteNavLink[], query = "") {
+  const term = query.trim().toLowerCase();
+  const matches = (item: SiteNavLink) => [item.label, item.description, item.href].some((value) => value?.toLowerCase().includes(term));
+  return topLevelLinks(links).flatMap((parent) => {
+    const children = childLinks(links, parent);
+    if (!term || matches(parent)) return [{ parent, children }];
+    const matchingChildren = children.filter(matches);
+    return matchingChildren.length ? [{ parent, children: matchingChildren }] : [];
+  });
+}

@@ -24,6 +24,9 @@ function inputType(field: ResourceField) {
 
 function Field({ field, idPrefix, options, defaultValue }: { field: ResourceField; idPrefix: string; options?: Array<{ value: string; label: string; payload?: unknown }>; defaultValue?: string | number | boolean }) {
   const id = `${idPrefix}-${field.key}`;
+  if (field.type === "relation" && !options?.length) {
+    return <label htmlFor={id}><span>{field.label}</span><select id={id} disabled><option>No options available</option></select><small>This request is not available yet. Please contact the team for help.</small></label>;
+  }
   if (field.type === "json" && options?.length) {
     return <fieldset className="form-wide form-options"><legend>{field.label}{field.required ? " *" : ""}</legend>{options.map((option) => <label key={option.value}><input name={field.key} type="checkbox" value={JSON.stringify(option.payload ?? { id: option.value })} /><span>{option.label}</span></label>)}</fieldset>;
   }
@@ -50,13 +53,22 @@ export function PublicForm({ moduleKey, resource, title, description, submitLabe
   const fields = (resource.fields ?? []).filter((field) => allowed.has(field.key) && field.type !== "file" && field.key !== "source"
     && !(field.type === "relation" && !field.required && !options[field.key]?.length)
     && !(field.type === "json" && !field.required && field.key !== "items" && !options[field.key]?.length));
+  const unavailable = fields.some((field) => field.type === "relation" && field.required && !options[field.key]?.length);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (unavailable || state === "sending") return;
     setState("sending");
     setMessage("");
     const form = event.currentTarget;
     const formData = new FormData(form);
+    const missingChoice = fields.find((field) => field.required && field.type === "json" && options[field.key]?.length && !formData.getAll(field.key).length);
+    if (missingChoice) {
+      setState("error");
+      setMessage(`Choose at least one option for ${missingChoice.label.toLowerCase()}.`);
+      form.querySelector<HTMLInputElement>(`input[name="${CSS.escape(missingChoice.key)}"]`)?.focus();
+      return;
+    }
     const payload: Record<string, unknown> = {};
     if (allowed.has("source")) payload.source = "website";
     for (const field of fields) {
@@ -105,7 +117,8 @@ export function PublicForm({ moduleKey, resource, title, description, submitLabe
     <div className="form-intro"><Heading>{title}</Heading>{description ? <p>{description}</p> : null}</div>
     <form className="public-form" onSubmit={submit} aria-busy={state === "sending"}>
       <div className="form-grid">{fields.map((field) => <Field field={field} idPrefix={idPrefix} options={options[field.key]} defaultValue={defaults[field.key]} key={field.key} />)}</div>
-      <button type="submit" disabled={state === "sending"}>{state === "sending" ? "Sending…" : submitLabel}<span aria-hidden="true">↗</span></button>
+      <button type="submit" disabled={state === "sending" || unavailable}>{state === "sending" ? "Sending…" : submitLabel}<span aria-hidden="true">↗</span></button>
+      {unavailable ? <p className="form-message" role="status">This request is currently unavailable because there are no options to choose from.</p> : null}
       {message ? <p className={`form-message ${state}`} role={state === "error" ? "alert" : "status"}>{message}</p> : null}
     </form>
   </section>;

@@ -146,7 +146,7 @@ export default async function Page({ params, searchParams }: PageProps) {
         <JsonLd records={schemas} />
         {preview ? <div className="preview-bar">Preview mode · unpublished changes are visible</div> : null}
         <SiteHeader manifest={manifest} path={path} />
-        <main className="content"><Breadcrumbs manifest={manifest} path={path} title={feature.identifier ? routeLabel(feature.identifier) : feature.title} />{featurePage}<PageJourney manifest={manifest} path={path} /></main>
+        <main id="main-content" tabIndex={-1} className="content"><Breadcrumbs manifest={manifest} path={path} title={feature.identifier ? routeLabel(feature.identifier) : feature.title} />{featurePage}<PageJourney manifest={manifest} path={path} /></main>
         <SiteFooter manifest={manifest} />
       </div>;
     }
@@ -170,7 +170,7 @@ export default async function Page({ params, searchParams }: PageProps) {
     <JsonLd records={schemas} />
     {preview ? <div className="preview-bar">Preview mode · unpublished changes are visible</div> : null}
     <SiteHeader manifest={manifest} path={path} />
-    <main className="content">
+    <main id="main-content" tabIndex={-1} className="content">
       <Breadcrumbs manifest={manifest} path={path} title={page.title} />
       {!startsWithHero ? <section className="page-intro"><h1>{page.title}</h1>{page.excerpt ? <p>{page.excerpt}</p> : null}</section> : null}
       {page.sections.map((section, index) => <div key={section.id}>
