@@ -1,0 +1,1367 @@
+[
+  {
+    "key": "website_pages",
+    "name": "Website pages",
+    "resources": [
+      {
+        "key": "pages",
+        "public_endpoint": "/api/v1/pages/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "navigations",
+        "public_endpoint": "/api/v1/navigations/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      }
+    ]
+  },
+  {
+    "key": "media_library",
+    "name": "Media library",
+    "resources": [
+      {
+        "key": "media",
+        "public_endpoint": "/api/v1/media/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      }
+    ]
+  },
+  {
+    "key": "settings",
+    "name": "General settings",
+    "resources": [
+      {
+        "key": "business-profile",
+        "public_endpoint": "/api/v1/business-profile/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "social-links",
+        "public_endpoint": "/api/v1/social-links/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      }
+    ]
+  },
+  {
+    "key": "contact_management",
+    "name": "Contacts and inquiries",
+    "resources": [
+      {
+        "key": "forms",
+        "public_endpoint": "/api/v1/forms/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "inquiries",
+        "public_endpoint": "/api/v1/inquiries/",
+        "public_read": false,
+        "public_create": true,
+        "public_create_fields": [
+          "email",
+          "message",
+          "name",
+          "phone",
+          "reference_image",
+          "source"
+        ],
+        "fields": [
+          {
+            "key": "email",
+            "label": "Email",
+            "type": "email",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "message",
+            "label": "Message",
+            "type": "textarea",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "name",
+            "label": "Name",
+            "type": "text",
+            "required": true,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "phone",
+            "label": "Phone",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "reference_image",
+            "label": "Reference Image",
+            "type": "file",
+            "required": false
+          },
+          {
+            "key": "source",
+            "label": "Source",
+            "type": "text",
+            "required": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "seo_management",
+    "name": "SEO",
+    "resources": [
+      {
+        "key": "seo-settings",
+        "public_endpoint": "/api/v1/seo-settings/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "redirects",
+        "public_endpoint": "/api/v1/redirects/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "schema",
+        "public_endpoint": "/api/v1/schema/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      }
+    ]
+  },
+  {
+    "key": "analytics",
+    "name": "Analytics",
+    "resources": [
+      {
+        "key": "events",
+        "public_endpoint": "/api/v1/analytics-events/",
+        "public_read": false,
+        "public_create": true,
+        "public_create_fields": [
+          "client_event_id",
+          "currency",
+          "device_type",
+          "duration_ms",
+          "event_name",
+          "landing_page",
+          "metadata",
+          "occurred_at",
+          "page_title",
+          "path",
+          "referrer",
+          "session_id",
+          "source",
+          "utm_campaign",
+          "utm_content",
+          "utm_medium",
+          "utm_source",
+          "utm_term",
+          "value",
+          "visitor_id"
+        ],
+        "fields": [
+          {
+            "key": "client_event_id",
+            "label": "Client Event Id",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "currency",
+            "label": "Currency",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "device_type",
+            "label": "Device Type",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "duration_ms",
+            "label": "Duration Ms",
+            "type": "number",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "event_name",
+            "label": "Event Name",
+            "type": "text",
+            "required": true,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "landing_page",
+            "label": "Landing Page",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "metadata",
+            "label": "Metadata",
+            "type": "json",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "occurred_at",
+            "label": "Occurred At",
+            "type": "datetime",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "page_title",
+            "label": "Page Title",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "path",
+            "label": "Path",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "referrer",
+            "label": "Referrer",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "session_id",
+            "label": "Session Id",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "source",
+            "label": "Source",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "utm_campaign",
+            "label": "Utm Campaign",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "utm_content",
+            "label": "Utm Content",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "utm_medium",
+            "label": "Utm Medium",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "utm_source",
+            "label": "Utm Source",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "utm_term",
+            "label": "Utm Term",
+            "type": "text",
+            "required": false
+          },
+          {
+            "key": "value",
+            "label": "Value",
+            "type": "number",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "visitor_id",
+            "label": "Visitor Id",
+            "type": "text",
+            "required": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "notifications",
+    "name": "Notifications",
+    "resources": [
+      {
+        "key": "subscriptions",
+        "public_endpoint": "/api/v1/notification-subscriptions/",
+        "public_read": false,
+        "public_create": true,
+        "public_create_fields": [
+          "channel",
+          "email",
+          "preferences"
+        ],
+        "fields": [
+          {
+            "key": "channel",
+            "label": "Channel",
+            "type": "select",
+            "required": false,
+            "options": [
+              [
+                "email",
+                "Email"
+              ],
+              [
+                "sms",
+                "SMS"
+              ],
+              [
+                "push",
+                "Push"
+              ]
+            ],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "email",
+            "label": "Email",
+            "type": "email",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "preferences",
+            "label": "Preferences",
+            "type": "text",
+            "required": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "blog",
+    "name": "Blog and news",
+    "resources": [
+      {
+        "key": "posts",
+        "public_endpoint": "/api/v1/posts/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "authors",
+        "public_endpoint": "/api/v1/authors/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "categories",
+        "public_endpoint": "/api/v1/categories/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      }
+    ]
+  },
+  {
+    "key": "team_management",
+    "name": "Team",
+    "resources": [
+      {
+        "key": "team-members",
+        "public_endpoint": "/api/v1/team-members/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "departments",
+        "public_endpoint": "/api/v1/departments/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "job-postings",
+        "public_endpoint": "/api/v1/job-postings/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      }
+    ]
+  },
+  {
+    "key": "service_catalog",
+    "name": "Services",
+    "resources": [
+      {
+        "key": "services",
+        "public_endpoint": "/api/v1/services/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "service-categories",
+        "public_endpoint": "/api/v1/service-categories/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      }
+    ]
+  },
+  {
+    "key": "product_catalog",
+    "name": "Products",
+    "resources": [
+      {
+        "key": "products",
+        "public_endpoint": "/api/v1/products/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "product-categories",
+        "public_endpoint": "/api/v1/product-categories/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "variants",
+        "public_endpoint": "/api/v1/variants/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      }
+    ]
+  },
+  {
+    "key": "orders",
+    "name": "Orders",
+    "resources": [
+      {
+        "key": "orders",
+        "public_endpoint": "/api/v1/orders/",
+        "public_read": false,
+        "public_create": true,
+        "public_create_fields": [
+          "customer",
+          "items",
+          "shipping_address"
+        ],
+        "fields": [
+          {
+            "key": "customer",
+            "label": "Customer",
+            "type": "text",
+            "required": true,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "items",
+            "label": "Items",
+            "type": "json",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "shipping_address",
+            "label": "Shipping Address",
+            "type": "textarea",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "payments",
+    "name": "Payments",
+    "resources": [
+      {
+        "key": "payment-methods",
+        "public_endpoint": "/api/v1/payment-methods/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "payment-requests",
+        "public_endpoint": "/api/v1/payment-requests/",
+        "public_read": false,
+        "public_create": true,
+        "public_create_fields": [
+          "amount",
+          "currency",
+          "order_id"
+        ],
+        "fields": [
+          {
+            "key": "amount",
+            "label": "Amount",
+            "type": "number",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "currency",
+            "label": "Currency",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "order_id",
+            "label": "Order Id",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "delivery",
+    "name": "Delivery",
+    "resources": [
+      {
+        "key": "delivery-zones",
+        "public_endpoint": "/api/v1/delivery-zones/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      }
+    ]
+  },
+  {
+    "key": "booking",
+    "name": "Bookings",
+    "resources": [
+      {
+        "key": "availability",
+        "public_endpoint": "/api/v1/availability/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "appointments",
+        "public_endpoint": "/api/v1/appointments/",
+        "public_read": false,
+        "public_create": true,
+        "public_create_fields": [
+          "customer",
+          "date",
+          "notes",
+          "service",
+          "start_time"
+        ],
+        "fields": [
+          {
+            "key": "customer",
+            "label": "Customer",
+            "type": "text",
+            "required": true,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "date",
+            "label": "Date",
+            "type": "date",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "notes",
+            "label": "Notes",
+            "type": "textarea",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "service",
+            "label": "Service",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "start_time",
+            "label": "Start Time",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "reviews",
+    "name": "Reviews",
+    "resources": [
+      {
+        "key": "reviews",
+        "public_endpoint": "/api/v1/reviews/",
+        "public_read": true,
+        "public_create": true,
+        "public_create_fields": [
+          "author",
+          "comment",
+          "rating",
+          "service"
+        ],
+        "fields": [
+          {
+            "key": "author",
+            "label": "Author",
+            "type": "text",
+            "required": true,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "comment",
+            "label": "Comment",
+            "type": "textarea",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "rating",
+            "label": "Rating",
+            "type": "number",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "service",
+            "label": "Service",
+            "type": "text",
+            "required": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "offers",
+    "name": "Offers",
+    "resources": [
+      {
+        "key": "offers",
+        "public_endpoint": "/api/v1/offers/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      }
+    ]
+  },
+  {
+    "key": "membership",
+    "name": "Memberships",
+    "resources": [
+      {
+        "key": "plans",
+        "public_endpoint": "/api/v1/membership-plans/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "memberships",
+        "public_endpoint": "/api/v1/memberships/",
+        "public_read": false,
+        "public_create": true,
+        "public_create_fields": [
+          "customer",
+          "date",
+          "plan"
+        ],
+        "fields": [
+          {
+            "key": "customer",
+            "label": "Customer",
+            "type": "text",
+            "required": true,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "date",
+            "label": "Date",
+            "type": "date",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "plan",
+            "label": "Plan",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "gallery",
+    "name": "Gallery and portfolio",
+    "resources": [
+      {
+        "key": "albums",
+        "public_endpoint": "/api/v1/albums/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "gallery-items",
+        "public_endpoint": "/api/v1/gallery-items/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "projects",
+        "public_endpoint": "/api/v1/projects/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      }
+    ]
+  },
+  {
+    "key": "location_management",
+    "name": "Locations",
+    "resources": [
+      {
+        "key": "locations",
+        "public_endpoint": "/api/v1/locations/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      }
+    ]
+  },
+  {
+    "key": "crm",
+    "name": "CRM",
+    "resources": [
+      {
+        "key": "leads",
+        "public_endpoint": "/api/v1/leads/",
+        "public_read": false,
+        "public_create": true,
+        "public_create_fields": [
+          "company",
+          "email",
+          "name",
+          "notes",
+          "phone"
+        ],
+        "fields": [
+          {
+            "key": "company",
+            "label": "Company",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "email",
+            "label": "Email",
+            "type": "email",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "name",
+            "label": "Name",
+            "type": "text",
+            "required": true,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "notes",
+            "label": "Notes",
+            "type": "textarea",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "phone",
+            "label": "Phone",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "quotation",
+    "name": "Quotations",
+    "resources": [
+      {
+        "key": "quote-requests",
+        "public_endpoint": "/api/v1/quote-requests/",
+        "public_read": false,
+        "public_create": true,
+        "public_create_fields": [
+          "email",
+          "name",
+          "requirements"
+        ],
+        "fields": [
+          {
+            "key": "email",
+            "label": "Email",
+            "type": "email",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "name",
+            "label": "Name",
+            "type": "text",
+            "required": true,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "requirements",
+            "label": "Requirements",
+            "type": "textarea",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "subscription",
+    "name": "Subscriptions",
+    "resources": [
+      {
+        "key": "plans",
+        "public_endpoint": "/api/v1/subscription-plans/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "subscriptions",
+        "public_endpoint": "/api/v1/recurring-subscriptions/",
+        "public_read": false,
+        "public_create": true,
+        "public_create_fields": [
+          "customer",
+          "date",
+          "plan"
+        ],
+        "fields": [
+          {
+            "key": "customer",
+            "label": "Customer",
+            "type": "text",
+            "required": true,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "date",
+            "label": "Date",
+            "type": "date",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "plan",
+            "label": "Plan",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "events",
+    "name": "Events",
+    "resources": [
+      {
+        "key": "events",
+        "public_endpoint": "/api/v1/events/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "registrations",
+        "public_endpoint": "/api/v1/registrations/",
+        "public_read": false,
+        "public_create": true,
+        "public_create_fields": [
+          "attendee",
+          "email",
+          "event"
+        ],
+        "fields": [
+          {
+            "key": "attendee",
+            "label": "Attendee",
+            "type": "text",
+            "required": true,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "email",
+            "label": "Email",
+            "type": "email",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "event",
+            "label": "Event",
+            "type": "text",
+            "required": true,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "faq",
+    "name": "FAQs",
+    "resources": [
+      {
+        "key": "faqs",
+        "public_endpoint": "/api/v1/faqs/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "faq-categories",
+        "public_endpoint": "/api/v1/faq-categories/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      }
+    ]
+  },
+  {
+    "key": "room_management",
+    "name": "Rooms",
+    "resources": [
+      {
+        "key": "rooms",
+        "public_endpoint": "/api/v1/rooms/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "room-types",
+        "public_endpoint": "/api/v1/room-types/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      }
+    ]
+  },
+  {
+    "key": "admissions",
+    "name": "Admissions",
+    "resources": [
+      {
+        "key": "programs",
+        "public_endpoint": "/api/v1/programs/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "applications",
+        "public_endpoint": "/api/v1/applications/",
+        "public_read": false,
+        "public_create": true,
+        "public_create_fields": [
+          "applicant",
+          "email",
+          "notes",
+          "program"
+        ],
+        "fields": [
+          {
+            "key": "applicant",
+            "label": "Applicant",
+            "type": "text",
+            "required": true,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "email",
+            "label": "Email",
+            "type": "email",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "notes",
+            "label": "Notes",
+            "type": "textarea",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "program",
+            "label": "Program",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "menu_management",
+    "name": "Menu",
+    "resources": [
+      {
+        "key": "menu-sections",
+        "public_endpoint": "/api/v1/menu-sections/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "menu-items",
+        "public_endpoint": "/api/v1/menu-items/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      }
+    ]
+  },
+  {
+    "key": "property_listings",
+    "name": "Properties",
+    "resources": [
+      {
+        "key": "properties",
+        "public_endpoint": "/api/v1/properties/",
+        "public_read": true,
+        "public_create": false,
+        "public_create_fields": [],
+        "fields": []
+      },
+      {
+        "key": "property-inquiries",
+        "public_endpoint": "/api/v1/property-inquiries/",
+        "public_read": false,
+        "public_create": true,
+        "public_create_fields": [
+          "email",
+          "name",
+          "notes",
+          "phone",
+          "property"
+        ],
+        "fields": [
+          {
+            "key": "email",
+            "label": "Email",
+            "type": "email",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "name",
+            "label": "Name",
+            "type": "text",
+            "required": true,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "notes",
+            "label": "Notes",
+            "type": "textarea",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "phone",
+            "label": "Phone",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          },
+          {
+            "key": "property",
+            "label": "Property",
+            "type": "text",
+            "required": false,
+            "options": [],
+            "help_text": "",
+            "relation_endpoint": "",
+            "relation_label_field": ""
+          }
+        ]
+      }
+    ]
+  }
+]

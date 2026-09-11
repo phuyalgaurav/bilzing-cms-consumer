@@ -1,3 +1,4 @@
+import { cmsFetch } from "@/lib/cms-fetch";
 import { headers } from "next/headers";
 import { cookies } from "next/headers";
 import { manifestCacheTag, tenantResourcesCacheTag } from "@/lib/cache-tags";
@@ -61,7 +62,7 @@ export async function loadManifest(hostname?: string, preview?: string): Promise
   // Preview and access-granted responses are private and must never enter the
   // shared data cache. Anonymous manifests are cached per hostname and are
   // invalidated by Django when public tenant state changes.
-  const response = await fetch(`${apiUrl}/api/v1/public/site-manifest/?${query}`, token || preview || !cachePublicData
+  const response = await cmsFetch(`${apiUrl}/api/v1/public/site-manifest/?${query}`, token || preview || !cachePublicData
     ? { headers: token ? { "X-Site-Access": token } : undefined, cache: "no-store" }
     : { next: { revalidate: 300, tags: [manifestCacheTag(resolvedHostname)] } });
   if (!response.ok) {
@@ -90,7 +91,7 @@ export function findCreateResource(manifest: Manifest, moduleKey: string, resour
 export async function publicRecords(manifest: Manifest, moduleKey: string, resourceKey?: string) {
   const resource = findResource(manifest, moduleKey, resourceKey);
   if (!resource) throw new Error(`No public ${resourceKey ?? moduleKey} resource is configured.`);
-  const response = await fetch(`${apiUrl}${resource.public_endpoint}`, cachePublicData
+  const response = await cmsFetch(`${apiUrl}${resource.public_endpoint}`, cachePublicData
     ? { headers: { "X-Tenant-Key": manifest.site.tenant_key }, next: { revalidate: 300, tags: [`resource:${manifest.site.tenant_key}:${resource.key}`, tenantResourcesCacheTag(manifest.site.tenant_key)] } }
     : { headers: { "X-Tenant-Key": manifest.site.tenant_key }, cache: "no-store" });
   if (!response.ok) throw new Error(`CMS returned ${response.status} for ${resource.key}.`);

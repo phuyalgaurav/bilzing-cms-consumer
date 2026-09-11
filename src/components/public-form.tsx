@@ -100,7 +100,8 @@ export function PublicForm({ moduleKey, resource, title, description, submitLabe
     if (response.ok) {
       form.reset();
       setState("sent");
-      setMessage("Thank you. Your request has been received.");
+      const result = await response.json().catch(() => ({})) as { mock?: boolean };
+      setMessage(result.mock ? "Mock submission accepted. Nothing was sent or saved." : "Thank you. Your request has been received.");
       return;
     }
     const body = await response.json().catch(() => ({})) as { detail?: string };

@@ -7,14 +7,15 @@ import ts from "typescript";
 function load(relative, overrides = {}, globals = {}) {
   const file = resolve(relative);
   const source = ts.transpileModule(readFileSync(file, "utf8"), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    compilerOptions: { esModuleInterop: true, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   const loadedModule = { exports: {} };
   const require = (name) => {
     if (name in overrides) return overrides[name];
+    if (name.endsWith(".json")) return JSON.parse(readFileSync(resolve(dirname(file), name), "utf8"));
     return load(name.startsWith("@/") ? `src/${name.slice(2)}.ts` : resolve(dirname(file), `${name}.ts`), overrides, globals);
   };
-  vm.runInNewContext(source, { module: loadedModule, exports: loadedModule.exports, require, process, URL, URLSearchParams, Response, Request, AbortSignal, ...globals }, { filename: file });
+  vm.runInNewContext(source, { module: loadedModule, exports: loadedModule.exports, require, process, URL, URLSearchParams, Response, Request, Headers, AbortSignal, ...globals }, { filename: file });
   return loadedModule.exports;
 }
 
@@ -86,3 +87,45 @@ fail = true;
 response = await route.POST(request(payload));
 assert.equal(response.status, 502);
 console.log("Consumer regression checks passed: navigation, sample isolation, submission success, validation, tenant headers, and network failure.");
+
+const mockEnv = { CMS_MOCK_MODE: "true", CMS_MOCK_LOCAL: "1" };
+const mockGlobals = { process: { env: mockEnv }, fetch: () => { throw new Error("Mock mode must never use the network"); } };
+const fixtures = load("src/lib/mock/fixtures.ts", {}, mockGlobals);
+const mockBackend = load("src/lib/mock/backend.ts", {}, mockGlobals);
+const mockTransport = load("src/lib/cms-fetch.ts", {}, mockGlobals);
+const mockRoute = load("src/app/api/public-submit/route.ts", { "next/server": { NextResponse }, "@/lib/cms-fetch": mockTransport }, mockGlobals);
+const localRequest = (body) => new Request("http://localhost/api/public-submit", { method: "POST", headers: { host: "localhost", "content-type": "application/json" }, body: JSON.stringify(body) });
+const contact = { module: "contact_management", resource: "inquiries", payload: { name: "Test", email: "test@example.test", message: "Test" } };
+assert.equal((await mockRoute.POST(localRequest(contact))).status, 202);
+assert.equal((await mockRoute.POST(localRequest({ ...contact, payload: { ...contact.payload, email: "invalid" } }))).status, 400);
+assert.equal((await mockRoute.POST(localRequest({ ...contact, payload: { ...contact.payload, private: true } }))).status, 400);
+const localManifest = fixtures.mockManifest("localhost");
+const features = load("src/lib/public-features.ts");
+for (const feature of features.publicFeatures) assert.ok(features.resolvePublicFeature(localManifest, feature.path), feature.path);
+for (const entry of localManifest.modules) {
+  for (const resource of entry.resources.filter((resource) => resource.public_read)) {
+    const result = await mockTransport.cmsFetch(`http://unreachable.invalid${resource.public_endpoint}`, { headers: { "X-Tenant-Key": "local-mock" } });
+    assert.equal(result.status, 200);
+    assert.ok(Array.isArray((await result.json()).results));
+  }
+}
+assert.equal((await mockBackend.mockFetch("http://mock.invalid/unknown")).status, 404);
+assert.equal((await mockBackend.mockFetch("http://mock.invalid/api/v1/public/site-manifest/?hostname=customer.example")).status, 404);
+mockEnv.CMS_MOCK_MODULES = "product_catalog";
+assert.equal(fixtures.mockManifest("localhost").modules.length, 1);
+assert.equal((await mockRoute.POST(localRequest(contact))).status, 404);
+mockEnv.CMS_MOCK_MODULES = "all";
+mockEnv.CMS_MOCK_SCENARIO = "empty";
+const resourceUrl = "http://mock.invalid/api/v1/products/";
+const resourceInit = { headers: { "X-Tenant-Key": "local-mock" } };
+assert.equal((await (await mockBackend.mockFetch(resourceUrl, resourceInit)).json()).results.length, 0);
+mockEnv.CMS_MOCK_SCENARIO = "read-error";
+assert.equal((await mockBackend.mockFetch(resourceUrl, resourceInit)).status, 503);
+mockEnv.CMS_MOCK_SCENARIO = "submit-error";
+assert.equal((await mockRoute.POST(localRequest(contact))).status, 400);
+mockEnv.CMS_MOCK_LOCAL = "0";
+await assert.rejects(() => mockBackend.mockFetch(resourceUrl, resourceInit), /local only/);
+mockEnv.CMS_MOCK_LOCAL = "1";
+mockEnv.VERCEL = "1";
+await assert.rejects(() => mockBackend.mockFetch(resourceUrl, resourceInit), /local only/);
+console.log("Mock checks passed: every visitor route and public collection, no network, module selection, validation, scenarios and local-only guards.");

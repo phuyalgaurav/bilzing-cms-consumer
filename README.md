@@ -23,10 +23,25 @@ They are not evidence that a particular production deployment contains it.
 | [Rendering and customization](docs/rendering.md) | Sections, theme tokens, navigation, forms, images, SEO and sample content |
 | [React hero runtime](docs/react-runtime.md) | Executable JSX, library gateway, SDK, isolation and developer publishing |
 | [Caching and publication](docs/caching.md) | Cache layers, keys, TTLs, invalidation, preview and stale-content investigation |
+| [Backend-free local development](docs/local-mock.md) | Frontend-only mock mode, fixtures, module selection, scenarios and local builds |
 | [Development and operations](docs/operations.md) | Environment, local setup, deployment, tests, limitations and extension workflow |
 
 Start with Architecture, then Backend contracts. Read Caching before changing
 data fetching, publication, domains, access rules, or deployment topology.
+
+## Frontend-only local development
+
+No backend available? Run this consumer repository on its own:
+
+```sh
+npm ci
+npm run dev:mock
+```
+
+Open **http://localhost:3000**. All public modules use fictional local data and
+forms are simulated. Select modules, customize pages/data, test failures, and
+run local builds with the [backend-free development guide](docs/local-mock.md).
+No Docker, Django, database or environment file is required.
 
 ## Quick start
 

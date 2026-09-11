@@ -1,5 +1,7 @@
 # Development and operations
 
+For frontend work without Django, start with the [local mock guide](local-mock.md).
+
 [Handbook](../README.md) · [Caching](caching.md) · [Contracts](backend-contracts.md)
 
 ## Environment configuration

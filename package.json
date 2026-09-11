@@ -2,7 +2,31 @@
   "name": "bilzing-cms-consumer",
   "version": "1.0.0",
   "private": true,
-  "scripts": { "dev": "next dev", "build": "next build", "start": "next start", "test": "node scripts/test-consumer.mjs", "typecheck": "tsc --noEmit", "lint": "eslint .", "verify:local": "node scripts/verify-local.mjs" },
-  "dependencies": { "lucide-react": "^0.468.0", "motion": "^12.34.3", "next": "^16.3.0", "react": "^19.2.0", "react-dom": "^19.2.0" },
-  "devDependencies": { "@types/node": "^22.0.0", "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0", "eslint": "^9.0.0", "eslint-config-next": "^16.3.0", "typescript": "^5.9.0" }
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node scripts/test-consumer.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "verify:local": "node scripts/verify-local.mjs",
+    "dev:mock": "node scripts/mock.mjs dev",
+    "build:mock": "node scripts/mock.mjs build",
+    "start:mock": "node scripts/mock.mjs start"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "motion": "^12.34.3",
+    "next": "^16.3.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.3.0",
+    "typescript": "^5.9.0"
+  }
 }

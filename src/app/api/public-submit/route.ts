@@ -1,3 +1,4 @@
+import { cmsFetch } from "@/lib/cms-fetch";
 import { NextResponse } from "next/server";
 
 const apiUrl = (process.env.CMS_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
@@ -16,7 +17,7 @@ export async function POST(request: Request) {
   }
 
   const accessToken = request.headers.get("cookie")?.match(/(?:^|;\s*)bilzing_site_access=([^;]+)/)?.[1];
-  const manifestResponse = await fetch(`${apiUrl}/api/v1/public/site-manifest/?hostname=${encodeURIComponent(hostname)}`, {
+  const manifestResponse = await cmsFetch(`${apiUrl}/api/v1/public/site-manifest/?hostname=${encodeURIComponent(hostname)}`, {
     headers: accessToken ? { "X-Site-Access": accessToken } : undefined,
     cache: "no-store",
     signal: AbortSignal.timeout(8000),
@@ -32,14 +33,16 @@ export async function POST(request: Request) {
   const unsupported = Object.keys(body.payload).filter((key) => !allowed.has(key));
   if (unsupported.length) return NextResponse.json({ detail: "The form contains unsupported fields." }, { status: 400 });
 
-  const response = await fetch(`${apiUrl}${resource.public_endpoint}`, {
+  const response = await cmsFetch(`${apiUrl}${resource.public_endpoint}`, {
     method: "POST",
     headers: { "content-type": "application/json", "X-Tenant-Key": manifest.site.tenant_key },
     body: JSON.stringify(body.payload),
     cache: "no-store",
     signal: AbortSignal.timeout(12000),
   });
-  if (response.ok) return new NextResponse(null, { status: 202 });
+  if (response.ok) return process.env.CMS_MOCK_MODE === "true"
+    ? NextResponse.json({ mock: true }, { status: 202 })
+    : new NextResponse(null, { status: 202 });
   const error = await response.json().catch(() => null) as Record<string, unknown> | null;
   const details = error ? Object.entries(error).flatMap(([field, value]) => {
     const messages = Array.isArray(value) ? value.filter((item) => typeof item === "string") : typeof value === "string" ? [value] : [];
