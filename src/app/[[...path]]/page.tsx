@@ -82,10 +82,36 @@ async function SiteFooter({ manifest }: { manifest: Manifest }) {
     const label = typeof record.platform === "string" ? record.platform : typeof record.handle === "string" ? record.handle : "";
     return href && label ? [{ href, label }] : [];
   });
-  const links = configuredLinks.length ? configuredLinks : socialLinks;
   const email = typeof profile.email === "string" ? profile.email : "";
   const phone = typeof profile.phone === "string" ? profile.phone : "";
-  return <footer className="site-footer"><div className="footer-grid"><div><SiteBrand manifest={manifest} />{manifest.footer.text || profileText ? <p>{manifest.footer.text || profileText}</p> : null}{email || phone ? <address className="footer-contact">{email ? <a href={`mailto:${email}`}>{email}</a> : null}{phone ? <a href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a> : null}</address> : null}</div>{links.length ? <nav aria-label="Footer navigation">{links.map((item) => <Link key={`${item.label}-${item.href}`} href={item.href ?? "/"}>{item.label}</Link>)}</nav> : null}<div className="footer-meta"><p>© {new Date().getFullYear()} {manifest.site.name}</p><a href="#top">Back to top ↑</a></div></div></footer>;
+  const address = [profile.address, profile.city, profile.region, profile.postal_code].filter((value): value is string => typeof value === "string" && Boolean(value.trim())).join(", ");
+  const mapHref = address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : "";
+  const hasContact = Boolean(email || phone || address);
+
+  return <footer className="site-footer">
+    <div className="footer-grid">
+      <div className="footer-intro">
+        <SiteBrand manifest={manifest} />
+        {manifest.footer.text || profileText ? <p>{manifest.footer.text || profileText}</p> : null}
+        {socialLinks.length ? <nav className="footer-social" aria-label="Social links">{socialLinks.map((item) => <a key={`${item.label}-${item.href}`} href={item.href} target="_blank" rel="noreferrer">{item.label}<span aria-hidden="true">↗</span></a>)}</nav> : null}
+      </div>
+
+      {configuredLinks.length ? <nav className="footer-nav" aria-label="Footer navigation"><p>Explore</p>{configuredLinks.map((item) => <Link key={`${item.label}-${item.href}`} href={item.href ?? "/"}>{item.label}</Link>)}</nav> : null}
+
+      {hasContact ? <section className="footer-contact-panel" aria-labelledby="footer-contact-heading">
+        <p id="footer-contact-heading">Get in touch</p>
+        <address className="footer-contact">
+          {email ? <a href={`mailto:${email}`}><span>Email</span>{email}</a> : null}
+          {phone ? <a href={`tel:${phone.replace(/[^+\d]/g, "")}`}><span>Phone</span>{phone}</a> : null}
+          {address ? <a href={mapHref} target="_blank" rel="noreferrer"><span>Visit</span>{address}<i aria-hidden="true">↗</i></a> : null}
+        </address>
+      </section> : null}
+    </div>
+    <div className="footer-bottom">
+      <p>© {new Date().getFullYear()} {manifest.site.name}. All rights reserved.</p>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>;
 }
 
 function themeStyles(manifest: Manifest) {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { HeroFrame } from "@/components/hero-frame";
 import { PublicForm } from "@/components/public-form";
 import { SafeCmsImage } from "@/components/safe-cms-image";
+import { CountUp } from "@/components/count-up";
 import type { Manifest, Resource, Section } from "@/lib/manifest";
 import { findCreateResource, findResource, publicRecords } from "@/lib/manifest";
 import { featureDetailHref } from "@/lib/public-features";
@@ -129,12 +130,27 @@ function CmsImage({ record, alt, priority = false }: { record: RecordValue; alt:
   return <SafeCmsImage src={src} alt={text(record.alt_text) || alt} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" priority={priority} className="media-wrap" placeholderClassName="media-placeholder" placeholder={alt.slice(0, 1)} />;
 }
 
-function SectionHeading({ section, eyebrow }: { section: Section; eyebrow?: string }) {
-  return <div className="section-heading">{eyebrow ? <p>{eyebrow}</p> : null}<h2>{section.title}</h2>{section.body ? <p className="section-lede">{section.body}</p> : null}</div>;
+function SectionHeading({ section, eyebrow, centered = false }: { section: Section; eyebrow?: string; centered?: boolean }) {
+  return <div className={`section-heading ${centered ? "section-heading-centered" : ""}`.trim()}>{eyebrow ? <p>{eyebrow}</p> : null}<h2>{section.title}</h2>{section.body ? <p className="section-lede">{section.body}</p> : null}</div>;
+}
+
+function FeatureIcon({ index, label }: { index: number; label: string }) {
+  const paths = ["M12 3v18M3 12h18", "M5 12h14M12 5l7 7-7 7", "M12 3l2.8 5.7L21 9.6l-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z", "M4 5h16v14H4zM8 9h8M8 13h5"];
+  return <span className="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={paths[index % paths.length]} /></svg><span className="sr-only">{label}</span></span>;
 }
 
 function ConfiguredCards({ section }: { section: Section }) {
-  return <section className="section"><SectionHeading section={section} /><div className="editorial-grid">{items(section).map((item, index) => <article className="editorial-card" key={text(item.id) || text(item.title) || index}><CmsImage record={item} alt={recordTitle(item)} /><div className="card-copy"><p className="item-index">{String(index + 1).padStart(2, "0")}</p><h3>{recordTitle(item)}</h3>{recordBody(item) ? <p>{recordBody(item)}</p> : null}</div></article>)}</div></section>;
+  const featureLike = section.type === "feature_grid";
+  const teamLike = section.type === "team";
+  return <section className={`section configured-section ${featureLike ? "features-section" : ""} ${teamLike ? "team-section" : ""}`.trim()}><SectionHeading section={section} centered={featureLike || teamLike} /><div className="editorial-grid">{items(section).map((item, index) => { const linkHref = safeHref(item.href); return <article className="editorial-card" key={text(item.id) || text(item.title) || index}>{featureLike ? <FeatureIcon index={index} label={recordTitle(item)} /> : <CmsImage record={item} alt={recordTitle(item)} />}<div className="card-copy"><p className="item-index">{featureLike ? "" : String(index + 1).padStart(2, "0")}</p><h3>{recordTitle(item)}</h3>{recordBody(item) ? <p>{recordBody(item)}</p> : null}{linkHref ? <Link className="text-link" href={linkHref}>{text(item.link_label) || "Learn more"} <span aria-hidden="true">↗</span></Link> : null}</div></article>; })}</div></section>;
+}
+
+function StatsSection({ section }: { section: Section }) {
+  return <section className="section stats-section"><SectionHeading section={section} /><div className="stats-grid">{items(section).map((item, index) => <div className="stat-block" key={text(item.id) || text(item.label) || index}><strong><CountUp value={text(item.value) || text(item.number) || "—"} /></strong><span>{text(item.label) || text(item.title)}</span></div>)}</div></section>;
+}
+
+function LogoCloud({ section }: { section: Section }) {
+  return <section className="section logo-cloud"><SectionHeading section={section} centered /><div className="logo-row">{items(section).map((item, index) => <span key={text(item.id) || text(item.name) || index}>{text(item.name) || text(item.title) || text(item.label)}</span>)}</div></section>;
 }
 
 function HeroSection({ manifest, section }: { manifest: Manifest; section: Section }) {
@@ -198,7 +214,9 @@ export async function SectionRegistry({ manifest, section }: { manifest: Manifes
   let content: React.ReactNode;
   if (section.type === "hero" || section.type === "custom_hero") content = <HeroSection manifest={manifest} section={section} />;
   else if (["rich_text", "about"].includes(section.type)) content = <section className="section prose">{text(section.props?.eyebrow) ? <p className="eyebrow">{text(section.props?.eyebrow)}</p> : null}{section.title ? <h2>{section.title}</h2> : null}{section.body?.split("\n").filter(Boolean).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</section>;
-  else if (["feature_grid", "testimonials", "logo_cloud", "grid", "columns", "stack"].includes(section.type)) content = <ConfiguredCards section={section} />;
+  else if (["feature_grid", "testimonials", "team", "grid", "columns", "stack"].includes(section.type)) content = <ConfiguredCards section={section} />;
+  else if (["stats", "about_stats", "metrics"].includes(section.type)) content = <StatsSection section={section} />;
+  else if (["logo_cloud", "partners", "clients", "trusted_by"].includes(section.type)) content = <LogoCloud section={section} />;
   else if (section.type === "faq" && items(section).length) content = <section className="section faq-section"><SectionHeading section={section} /><div className="faq-list">{items(section).map((item, index) => <details className="faq-item" key={text(item.id) || index}><summary><span>{String(index + 1).padStart(2, "0")}</span>{text(item.question) || recordTitle(item)}</summary><p>{text(item.answer) || text(item.body)}</p></details>)}</div></section>;
   else if (section.type === "image") { const src = mediaUrl(section.props ?? {}); content = src ? <section className="section media-section"><div className="standalone-media"><Image src={src} alt={text(section.props?.alt) || section.title || ""} fill sizes="100vw" unoptimized /></div>{section.body ? <p>{section.body}</p> : null}</section> : null; }
   else if (section.type === "cta") { const href = safeHref(section.props?.href); const label = text(section.props?.label); content = <section className="section cta">{text(section.props?.eyebrow) ? <p className="eyebrow">{text(section.props?.eyebrow)}</p> : null}<h2>{section.title}</h2><p>{section.body}</p>{href && label ? <Link className="button-primary" href={href} data-bilzing-conversion={text(section.props?.conversion) || "cta"}>{label}<span aria-hidden="true">↗</span></Link> : null}</section>; }
