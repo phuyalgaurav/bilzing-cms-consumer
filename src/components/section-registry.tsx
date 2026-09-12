@@ -171,8 +171,8 @@ function HeroSection({ manifest, section }: { manifest: Manifest; section: Secti
   const image = mediaUrl(props);
   if (!section.title && !section.body && !image && !(href && ctaLabel)) return null;
   return <section className={`hero hero-${section.variant ?? "split"} ${image ? "hero-with-image" : "hero-without-image"}`}>
-    <div className="hero-copy">{text(props.eyebrow) ? <p className="eyebrow">{text(props.eyebrow)}</p> : null}{section.title ? <h1>{section.title}</h1> : null}{section.body ? <p className="hero-lede">{section.body}</p> : null}{href && ctaLabel || secondaryHref && secondaryLabel ? <div className="hero-actions">{href && ctaLabel ? <Link className="button-primary" href={href} data-bilzing-conversion={text(props.conversion) || "hero-cta"}>{ctaLabel}<span aria-hidden="true">↗</span></Link> : null}{secondaryHref && secondaryLabel ? <Link className="button-secondary" href={secondaryHref}>{secondaryLabel}</Link> : null}</div> : null}</div>
-    {image ? <div className="hero-visual"><Image src={image} alt={text(props.image_alt)} fill sizes="(max-width: 800px) 100vw, 50vw" priority unoptimized /></div> : null}
+    <div className="hero-copy"><div className="hero-index" aria-hidden="true">01 <span /> {manifest.site.name}</div>{text(props.eyebrow) ? <p className="eyebrow">{text(props.eyebrow)}</p> : null}{section.title ? <h1>{section.title}</h1> : null}{section.body ? <p className="hero-lede">{section.body}</p> : null}{href && ctaLabel || secondaryHref && secondaryLabel ? <div className="hero-actions">{href && ctaLabel ? <Link className="button-primary" href={href} data-bilzing-conversion={text(props.conversion) || "hero-cta"}>{ctaLabel}<span aria-hidden="true">↗</span></Link> : null}{secondaryHref && secondaryLabel ? <Link className="button-secondary" href={secondaryHref}>{secondaryLabel}</Link> : null}</div> : null}</div>
+    {image ? <div className="hero-visual"><Image src={image} alt={text(props.image_alt)} fill sizes="(max-width: 800px) 100vw, 50vw" priority unoptimized /><span className="hero-visual-caption">{text(props.image_caption) || "A closer look"}</span></div> : null}
   </section>;
 }
 
