@@ -6,6 +6,7 @@ import { HeroFrame } from "@/components/hero-frame";
 import { PublicForm } from "@/components/public-form";
 import { SafeCmsImage } from "@/components/safe-cms-image";
 import { CountUp } from "@/components/count-up";
+import { SequentialFeatures } from "@/components/sequential-features";
 import type { Manifest, Resource, Section } from "@/lib/manifest";
 import { findCreateResource, findResource, publicRecords } from "@/lib/manifest";
 import { featureDetailHref } from "@/lib/public-features";
@@ -130,8 +131,13 @@ function CmsImage({ record, alt, priority = false }: { record: RecordValue; alt:
   return <SafeCmsImage src={src} alt={text(record.alt_text) || alt} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" priority={priority} className="media-wrap" placeholderClassName="media-placeholder" placeholder={alt.slice(0, 1)} />;
 }
 
+function chapterLabel(section: Section) {
+  const labels: Record<string, string> = { feature_grid: "Why us", team: "The team", testimonials: "Proof", stats: "At a glance", about_stats: "About us", metrics: "At a glance", logo_cloud: "Trusted by", partners: "Trusted by", clients: "Trusted by", trusted_by: "Trusted by", faq: "Good to know", cta: "Get started" };
+  return labels[section.type] ?? "Our approach";
+}
+
 function SectionHeading({ section, eyebrow, centered = false }: { section: Section; eyebrow?: string; centered?: boolean }) {
-  return <div className={`section-heading ${centered ? "section-heading-centered" : ""}`.trim()}>{eyebrow ? <p>{eyebrow}</p> : null}<h2>{section.title}</h2>{section.body ? <p className="section-lede">{section.body}</p> : null}</div>;
+  return <div className={`section-heading ${centered ? "section-heading-centered" : ""}`.trim()}><p className="chapter-label">{eyebrow ?? chapterLabel(section)}</p><h2>{section.title}</h2>{section.body ? <p className="section-lede">{section.body}</p> : null}</div>;
 }
 
 function FeatureIcon({ index, label }: { index: number; label: string }) {
@@ -142,6 +148,8 @@ function FeatureIcon({ index, label }: { index: number; label: string }) {
 function ConfiguredCards({ section }: { section: Section }) {
   const featureLike = section.type === "feature_grid";
   const teamLike = section.type === "team";
+  const sequential = featureLike && section.props?.presentation === "sequential";
+  if (sequential) return <section className="section configured-section features-section"><SequentialFeatures title={section.title ?? "Why us"} body={section.body} items={items(section).map((item) => ({ title: recordTitle(item), description: recordBody(item), image: safeHref(item.image) }))} /></section>;
   return <section className={`section configured-section ${featureLike ? "features-section" : ""} ${teamLike ? "team-section" : ""}`.trim()}><SectionHeading section={section} centered={featureLike || teamLike} /><div className="editorial-grid">{items(section).map((item, index) => { const linkHref = safeHref(item.href); return <article className="editorial-card" key={text(item.id) || text(item.title) || index}>{featureLike ? <FeatureIcon index={index} label={recordTitle(item)} /> : <CmsImage record={item} alt={recordTitle(item)} />}<div className="card-copy"><p className="item-index">{featureLike ? "" : String(index + 1).padStart(2, "0")}</p><h3>{recordTitle(item)}</h3>{recordBody(item) ? <p>{recordBody(item)}</p> : null}{linkHref ? <Link className="text-link" href={linkHref}>{text(item.link_label) || "Learn more"} <span aria-hidden="true">↗</span></Link> : null}</div></article>; })}</div></section>;
 }
 
@@ -150,7 +158,7 @@ function StatsSection({ section }: { section: Section }) {
 }
 
 function LogoCloud({ section }: { section: Section }) {
-  return <section className="section logo-cloud"><SectionHeading section={section} centered /><div className="logo-row">{items(section).map((item, index) => <span key={text(item.id) || text(item.name) || index}>{text(item.name) || text(item.title) || text(item.label)}</span>)}</div></section>;
+  return <section className="section logo-cloud"><SectionHeading section={section} centered /><div className="logo-row">{items(section).map((item, index) => <span className="logo-item" key={text(item.id) || text(item.name) || index}>{text(item.logo) ? <Image src={text(item.logo)} alt={text(item.name) || text(item.title) || "Partner logo"} width={140} height={40} unoptimized /> : text(item.name) || text(item.title) || text(item.label)}</span>)}</div></section>;
 }
 
 function HeroSection({ manifest, section }: { manifest: Manifest; section: Section }) {

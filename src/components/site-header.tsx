@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Manifest } from "@/lib/manifest";
@@ -29,6 +29,13 @@ export function SiteHeader({ manifest, path }: { manifest: Manifest; path: strin
   const dialogId = useId();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
   const links = siteNavigationLinks(manifest);
   const action = safeHref(manifest.hero.cta_href) && manifest.hero.cta_label
     ? { href: manifest.hero.cta_href, label: manifest.hero.cta_label } : undefined;
@@ -45,7 +52,7 @@ export function SiteHeader({ manifest, path }: { manifest: Manifest; path: strin
     search.current?.focus();
   }
 
-  return <header className="site-header">
+  return <header className={`site-header ${scrolled ? "site-header-scrolled" : ""}`.trim()}>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <div className="nav-shell">
       <SiteBrand manifest={manifest} />

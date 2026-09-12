@@ -9,19 +9,19 @@ export const site = {
   theme: { primary_color: "#234d42", accent_color: "#b96536" },
   pages: [{ path: "/", title: "Local demo studio", excerpt: "A fictional website for frontend development.", seo: {}, sections: [
     { id: "intro", type: "hero", title: "Make this website your own", body: "A flexible foundation for a clear, confident digital presence.", props: { eyebrow: "Independent digital studio", cta_label: "Start a project", cta_href: "/contact" } },
-    { id: "features", type: "feature_grid", title: "Everything you need to move forward", body: "Thoughtful design and practical delivery, without the unnecessary complexity.", props: { items: [
-      { title: "Clear strategy", description: "Turn ambitious ideas into a focused plan with momentum." },
-      { title: "Human-centred design", description: "Create experiences that feel simple, useful, and distinctly yours." },
-      { title: "Built to last", description: "A flexible foundation that keeps working as your business grows." },
+    { id: "features", type: "feature_grid", title: "Everything you need to move forward", body: "Thoughtful design and practical delivery, without the unnecessary complexity.", props: { presentation: "sequential", items: [
+      { title: "Clear strategy", description: "Turn ambitious ideas into a focused plan with momentum.", image: "/mock/feature-1.svg" },
+      { title: "Human-centred design", description: "Create experiences that feel simple, useful, and distinctly yours.", image: "/mock/feature-2.svg" },
+      { title: "Built to last", description: "A flexible foundation that keeps working as your business grows.", image: "/mock/feature-3.svg" },
     ] } },
     { id: "about-stats", type: "stats", title: "Small team. Meaningful outcomes.", body: "We partner closely with people building what comes next.", props: { items: [
       { value: "8+", label: "Years in practice" }, { value: "120", label: "Projects delivered" }, { value: "42", label: "Partner teams" }, { value: "98%", label: "Would recommend" },
     ] } },
     { id: "team", type: "team", title: "Meet the team", body: "A compact group of designers, strategists, and builders.", props: { items: [
-      { name: "Alex Morgan", role: "Creative director", description: "Shapes the big picture and the details that make it matter." },
-      { name: "Sam Lee", role: "Product designer", description: "Makes complex journeys feel clear and natural." },
-      { name: "Jordan Patel", role: "Technical lead", description: "Builds dependable systems behind beautiful interfaces." },
-      { name: "Taylor Kim", role: "Project partner", description: "Keeps collaboration focused, open, and moving." },
+      { name: "Alex Morgan", role: "Creative director", description: "Shapes the big picture and the details that make it matter.", image: "https://i.pravatar.cc/600?img=12" },
+      { name: "Sam Lee", role: "Product designer", description: "Makes complex journeys feel clear and natural.", image: "https://i.pravatar.cc/600?img=32" },
+      { name: "Jordan Patel", role: "Technical lead", description: "Builds dependable systems behind beautiful interfaces.", image: "https://i.pravatar.cc/600?img=11" },
+      { name: "Taylor Kim", role: "Project partner", description: "Keeps collaboration focused, open, and moving.", image: "https://i.pravatar.cc/600?img=47" },
     ] } },
     { id: "testimonials", type: "testimonials", title: "What our partners say", body: "Good work is collaborative work.", props: { items: [
       { author: "Fictional client", role: "Founder, Northstar", comment: "The process was calm, clear, and genuinely thoughtful from day one.", rating: 5 },
@@ -29,7 +29,7 @@ export const site = {
       { author: "Fictional client", role: "CEO, Common Ground", comment: "A rare partner who can zoom out for strategy and zoom in for craft.", rating: 5 },
     ] } },
     { id: "partners", type: "logo_cloud", title: "Trusted by teams building better", props: { items: [
-      { name: "NORTHSTAR" }, { name: "FIELDWORK" }, { name: "COMMON GROUND" }, { name: "DAYLIGHT" }, { name: "KIN" },
+      { name: "Google", logo: "https://logo.clearbit.com/google.com" }, { name: "Spotify", logo: "https://logo.clearbit.com/spotify.com" }, { name: "Airbnb", logo: "https://logo.clearbit.com/airbnb.com" }, { name: "Stripe", logo: "https://logo.clearbit.com/stripe.com" }, { name: "Notion", logo: "https://logo.clearbit.com/notion.so" },
     ] } },
     { id: "faq", type: "faq", title: "Frequently asked questions", body: "A few useful answers before we begin.", props: { items: [
       { question: "What kind of projects do you take on?", answer: "We help with brand, product, and web experiences from early direction through launch." },
