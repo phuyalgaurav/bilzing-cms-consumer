@@ -118,10 +118,11 @@ function readableDate(value: unknown) {
   const date = new Date(raw);
   return Number.isNaN(date.valueOf()) ? raw : new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
 }
-function metadata(record: RecordValue) {
+function metadata(record: RecordValue, resourceKey?: string) {
   const duration = numeric(record.duration);
   const capacity = numeric(record.capacity);
-  const candidates = [money(record), text(record.role), text(record.category), readableDate(record.date || record.published_at), text(record.location), text(record.address), duration !== null ? `${duration} min` : "", capacity !== null ? `${capacity} places` : ""];
+  const pricedResources = new Set(["products", "menu-items", "plans", "rooms", "properties"]);
+  const candidates = [resourceKey && pricedResources.has(resourceKey) ? money(record) : "", text(record.role), text(record.category), readableDate(record.date || record.published_at), text(record.location), text(record.address), duration !== null ? `${duration} min` : "", capacity !== null ? `${capacity} places` : ""];
   return candidates.filter(Boolean).slice(0, 3);
 }
 
@@ -186,7 +187,7 @@ function ResourceCollection({ manifest, records, resource, moduleKey, heading, b
   return <section className={`section collection collection-${resource.key}`}><div className="section-heading"><h2>{heading}</h2>{body ? <p className="section-lede">{body}</p> : null}</div><div className="editorial-grid">{records.slice(0, 12).map((record, index) => {
     const href = featureDetailHref(manifest, moduleKey, resource.key, record) || safeHref(record.url);
     const rating = numeric(record.rating);
-    const meta = metadata(record);
+    const meta = metadata(record, resource.key);
     return <article className="editorial-card" key={text(record.slug) || text(record.id) || index}><CmsImage record={record} alt={recordTitle(record)} /><div className="card-copy"><div className="card-kicker"><span>{String(index + 1).padStart(2, "0")}</span>{rating !== null ? <Rating value={rating} /> : null}</div><h3>{recordTitle(record)}</h3>{meta.length ? <ul className="record-meta">{meta.map((item) => <li key={item}>{item}</li>)}</ul> : null}{recordBody(record) ? <p>{recordBody(record)}</p> : null}{href ? <Link className="text-link" href={href}>View details <span aria-hidden="true">↗</span></Link> : null}</div></article>;
   })}</div></section>;
 }

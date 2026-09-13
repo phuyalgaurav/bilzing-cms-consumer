@@ -11,6 +11,7 @@ import { SiteBrand, SiteHeader } from "@/components/site-header";
 import type { Manifest } from "@/lib/manifest";
 import { loadManifest, ManifestRequestError, publicRecords, requestHost } from "@/lib/manifest";
 import { resolvePublicFeature } from "@/lib/public-features";
+import { siteNavigationLinks } from "@/lib/site-navigation";
 import { sampleContentEnabled } from "@/lib/sample-content";
 
 export const dynamic = "force-dynamic";
@@ -71,6 +72,7 @@ function AccessRequired({ policy }: { policy?: string }) {
 
 async function SiteFooter({ manifest }: { manifest: Manifest }) {
   const configuredLinks = (manifest.footer.links ?? []).filter(safeLink);
+  const footerLinks = configuredLinks.length ? configuredLinks : siteNavigationLinks(manifest).filter((item) => item.href !== "/").slice(0, 6).map((item) => ({ label: item.label, href: item.href }));
   const [profiles, socialRecords] = await Promise.all([
     optionalRecords(manifest, "settings", "business-profile"),
     optionalRecords(manifest, "settings", "social-links"),
@@ -96,7 +98,7 @@ async function SiteFooter({ manifest }: { manifest: Manifest }) {
         {socialLinks.length ? <nav className="footer-social" aria-label="Social links">{socialLinks.map((item) => <a key={`${item.label}-${item.href}`} href={item.href} target="_blank" rel="noreferrer">{item.label}<span aria-hidden="true">↗</span></a>)}</nav> : null}
       </div>
 
-      {configuredLinks.length ? <nav className="footer-nav" aria-label="Footer navigation"><p>Explore</p>{configuredLinks.map((item) => <Link key={`${item.label}-${item.href}`} href={item.href ?? "/"}>{item.label}</Link>)}</nav> : null}
+      {footerLinks.length ? <nav className="footer-nav" aria-label="Footer navigation"><p>Explore</p>{footerLinks.map((item) => <Link key={`${item.label}-${item.href}`} href={item.href ?? "/"}>{item.label}</Link>)}</nav> : null}
 
       {hasContact ? <section className="footer-contact-panel" aria-labelledby="footer-contact-heading">
         <p id="footer-contact-heading">Get in touch</p>

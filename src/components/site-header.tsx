@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Manifest } from "@/lib/manifest";
 import { isCurrentLink, navigationGroups, safeHref, siteNavigationLinks, topLevelLinks, type SiteNavLink } from "@/lib/site-navigation";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function SiteBrand({ manifest }: { manifest: Manifest }) {
   const logo = manifest.branding.logo_url;
@@ -59,7 +60,7 @@ export function SiteHeader({ manifest, path }: { manifest: Manifest; path: strin
       <nav className="desktop-nav" aria-label="Primary navigation">
         {primary.map((item) => <NavLink item={item} path={path} key={item.href} />)}
       </nav>
-      <div className="header-actions">
+      <div className="header-actions"><ThemeToggle />
         {action ? <NavLink item={action} path={path} className="nav-action" /> : null}
         {directoryLinks.length ? <button ref={trigger} type="button" className="directory-trigger" aria-haspopup="dialog" aria-controls={dialogId} aria-expanded={open} onClick={openDirectory}>
           <span className="directory-label-desktop">All pages</span><span className="directory-label-mobile">Menu</span><span aria-hidden="true">☰</span>

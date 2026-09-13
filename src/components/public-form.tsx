@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Resource, ResourceField } from "@/lib/manifest";
 
 type PublicFormProps = {
@@ -49,6 +49,10 @@ export function PublicForm({ moduleKey, resource, title, description, submitLabe
   const Heading = headingLevel;
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
+  const messageRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (message && (state === "sent" || state === "error")) messageRef.current?.focus();
+  }, [message, state]);
   const allowed = new Set(resource.public_create_fields ?? []);
   const fields = (resource.fields ?? []).filter((field) => allowed.has(field.key) && field.type !== "file" && field.key !== "source"
     && !(field.type === "relation" && !field.required && !options[field.key]?.length)
@@ -120,7 +124,7 @@ export function PublicForm({ moduleKey, resource, title, description, submitLabe
       <div className="form-grid">{fields.map((field) => <Field field={field} idPrefix={idPrefix} options={options[field.key]} defaultValue={defaults[field.key]} key={field.key} />)}</div>
       <button type="submit" disabled={state === "sending" || unavailable}>{state === "sending" ? "Sending…" : submitLabel}<span aria-hidden="true">↗</span></button>
       {unavailable ? <p className="form-message" role="status">This request is currently unavailable because there are no options to choose from.</p> : null}
-      {message ? <p className={`form-message ${state}`} role={state === "error" ? "alert" : "status"}>{message}</p> : null}
+      {message ? <p ref={messageRef} tabIndex={-1} className={`form-message ${state}`} role={state === "error" ? "alert" : "status"}>{message}</p> : null}
     </form>
   </section>;
 }

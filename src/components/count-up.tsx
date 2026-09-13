@@ -8,10 +8,14 @@ export function CountUp({ value }: { value: string }) {
   useEffect(() => {
     const parsed = value.match(/^([^\d]*)(\d+(?:\.\d+)?)(.*)$/);
     if (!parsed) return;
+    let frame = 0;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      frame = requestAnimationFrame(() => setDisplay(parsed[2]));
+      return () => cancelAnimationFrame(frame);
+    }
     const target = Number(parsed[2]);
     const start = performance.now();
     const duration = 900;
-    let frame = 0;
     const tick = (now: number) => {
       const progress = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);

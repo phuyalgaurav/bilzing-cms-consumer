@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 export function ScrollReveal() {
   useEffect(() => {
+    document.documentElement.classList.add("js");
     const targets = document.querySelectorAll<HTMLElement>(
       ".page-intro, .hero, .section-anchor, .feature-intro, .feature-detail, .page-journey, .site-footer",
     );

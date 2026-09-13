@@ -3,6 +3,7 @@ import { SampleNotice } from "./sample-notice";
 import { sampleRecords } from "@/lib/sample-content";
 import { PublicForm } from "@/components/public-form";
 import { SafeCmsImage } from "@/components/safe-cms-image";
+import { ProductCard } from "@/components/ui/product-card-2";
 import type { Manifest, Resource } from "@/lib/manifest";
 import { publicRecords } from "@/lib/manifest";
 import { featureDetailHref, manifestResource, siblingFeatures, type ResolvedPublicFeature } from "@/lib/public-features";
@@ -11,6 +12,7 @@ type PublicRecord = Record<string, unknown>;
 type SelectOption = { value: string; label: string; payload?: unknown };
 
 const hiddenKeys = new Set(["id", "slug", "title", "name", "description", "excerpt", "body", "image", "image_url", "cover_image", "thumbnail", "photo", "url", "src", "alt_text", "status", "visibility", "published_at", "created_at", "updated_at", "sort_order", "operational_status"]);
+const pricedResources = new Set(["products", "menu-items", "plans", "rooms", "properties"]);
 
 function text(value: unknown) { return typeof value === "string" ? value : ""; }
 function title(record: PublicRecord) { return text(record.title) || text(record.name) || text(record.question) || text(record.author) || "Untitled"; }
@@ -19,9 +21,10 @@ function media(record: PublicRecord) {
   const src = text(record.image) || text(record.image_url) || text(record.cover_image) || text(record.thumbnail) || text(record.photo) || text(record.url) || text(record.src);
   return src.startsWith("https://") || src.startsWith("http://localhost") ? src : "";
 }
+function numberValue(value: unknown) { return typeof value === "number" ? value : typeof value === "string" && value.trim() && !Number.isNaN(Number(value)) ? Number(value) : undefined; }
 function money(value: unknown, currency = "USD") {
-  const amount = typeof value === "number" ? value : typeof value === "string" && value.trim() && !Number.isNaN(Number(value)) ? Number(value) : null;
-  if (amount === null) return "";
+  const amount = numberValue(value);
+  if (amount === undefined) return "";
   try { return new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 2 }).format(amount); }
   catch { return `${currency} ${amount.toLocaleString()}`; }
 }
@@ -55,8 +58,8 @@ function FeatureImage({ record, sizes = "(max-width: 760px) 100vw, 33vw", priori
   return <SafeCmsImage src={src} alt={text(record.alt_text) || title(record)} sizes={sizes} priority={priority} className="feature-image" placeholderClassName="feature-image-placeholder" placeholder={title(record).slice(0, 1)} />;
 }
 
-function Facts({ record, limit }: { record: PublicRecord; limit?: number }) {
-  const facts = Object.entries(record).filter(([key, value]) => !hiddenKeys.has(key) && displayValue(key, value, record)).slice(0, limit);
+function Facts({ record, limit, includePricing = true }: { record: PublicRecord; limit?: number; includePricing?: boolean }) {
+  const facts = Object.entries(record).filter(([key, value]) => !hiddenKeys.has(key) && (includePricing || !["price", "amount", "rate", "discount", "currency", "interval"].includes(key)) && displayValue(key, value, record)).slice(0, limit);
   if (!facts.length) return null;
   return <dl className="feature-facts">{facts.map(([key, value]) => <div key={key}><dt>{humanize(key)}</dt><dd>{displayValue(key, value, record)}</dd></div>)}</dl>;
 }
@@ -69,18 +72,19 @@ function FeatureList({ manifest, feature, resource, records }: { manifest: Manif
   if (resource.key === "reviews") return <section className="review-wall">{records.map((record, index) => { const rating = Math.max(0, Math.min(5, Number(record.rating) || 0)); return <blockquote key={recordIdentifier(record) || index}><div className="review-stars" aria-label={`${rating} out of 5 stars`}>{"★★★★★".slice(0, Math.round(rating))}</div><p>“{summary(record)}”</p><footer>{title(record)}</footer></blockquote>; })}</section>;
   if (resource.key === "availability" || resource.key === "events") return <section className="schedule-list">{records.map((record, index) => { const href = featureDetailHref(manifest, feature.module, resource.key, record); return <article key={recordIdentifier(record) || index}><time dateTime={text(record.date)}><span>{dateLabel(record.date) || `Option ${index + 1}`}</span><strong>{timeLabel(record.start_time)}{timeLabel(record.end_time) ? ` — ${timeLabel(record.end_time)}` : ""}</strong></time><div><h2>{title(record)}</h2>{summary(record) ? <p>{summary(record)}</p> : null}<p className="schedule-meta">{text(record.location)}{record.capacity ? `${text(record.location) ? " · " : ""}${String(record.capacity)} places` : ""}</p></div>{href ? <Link href={href}>View details →</Link> : null}</article>; })}</section>;
   if (resource.key === "plans") return <section className="plan-grid">{records.map((record, index) => { const href = featureDetailHref(manifest, feature.module, resource.key, record); return <article key={recordIdentifier(record) || index}><p className="item-index">Plan {String(index + 1).padStart(2, "0")}</p><h2>{title(record)}</h2><p className="plan-price">{money(record.price, text(record.currency) || "USD")}<small>{text(record.interval) ? ` / ${text(record.interval)}` : ""}</small></p>{summary(record) ? <p>{summary(record)}</p> : null}<Facts record={record} limit={4} />{href ? <Link href={href}>Plan details →</Link> : null}</article>; })}</section>;
+  if (resource.key === "products") return <section className="product-card-grid">{records.map((record, index) => { const href = featureDetailHref(manifest, feature.module, resource.key, record); const originalPrice = numberValue(record.original_price ?? record.regular_price); const discount = text(record.offer_text) || text(record.offer) || (numberValue(record.discount) ? `${record.discount} off` : ""); return <ProductCard key={recordIdentifier(record) || index} imageUrl={media(record)} name={title(record)} tagline={summary(record)} price={numberValue(record.price ?? record.amount ?? record.rate)} currency={text(record.currency) || "USD"} originalPrice={originalPrice} isCouponPrice={record.coupon_price === true} offerText={discount} action={href ? <Link href={href} aria-label={`View ${title(record)}`}>View details</Link> : null} />; })}</section>;
   if (resource.key === "menu-items") return <section className="menu-list">{records.map((record, index) => { const href = featureDetailHref(manifest, feature.module, resource.key, record); return <article key={recordIdentifier(record) || index}><div><p className="item-index">{text(record.category) || text(record.section) || String(index + 1).padStart(2, "0")}</p><h2>{title(record)}</h2>{summary(record) ? <p>{summary(record)}</p> : null}{href ? <Link className="text-link" href={href} aria-label={`View ${title(record)}`}>View item →</Link> : null}</div><strong>{money(record.price, text(record.currency) || "USD")}</strong></article>; })}</section>;
   if (resource.key === "payment-methods" || resource.key === "delivery-zones") return <section className="info-panels">{records.map((record, index) => <article key={recordIdentifier(record) || index}><p className="item-index">{String(index + 1).padStart(2, "0")}</p><h2>{title(record)}</h2>{summary(record) ? <p>{summary(record)}</p> : null}<Facts record={record} /></article>)}</section>;
   if (resource.key === "gallery-items") return <section className="gallery-grid">{records.map((record, index) => { const href = featureDetailHref(manifest, feature.module, resource.key, record); return <article style={{ "--item-index": index } as React.CSSProperties} key={recordIdentifier(record) || index}><FeatureImage record={record} priority={index < 2} /><div><h2>{title(record)}</h2>{href ? <Link href={href} aria-label={`View ${title(record)}`}>View →</Link> : null}</div></article>; })}</section>;
   return <section className={`feature-grid feature-grid-${resource.key}`}>{records.map((record, index) => {
     const href = featureDetailHref(manifest, feature.module, resource.key, record);
-    const price = money(record.price ?? record.amount ?? record.rate, text(record.currency) || "USD");
-    return <article className="feature-card" style={{ "--item-index": index } as React.CSSProperties} key={recordIdentifier(record) || index}><FeatureImage record={record} priority={index < 2} /><div className="feature-card-copy"><div className="feature-card-top"><span>{String(index + 1).padStart(2, "0")}</span>{price ? <strong>{price}</strong> : null}</div><h2>{title(record)}</h2>{summary(record) ? <p>{summary(record)}</p> : null}<Facts record={record} limit={3} />{href ? <Link className="feature-detail-link" href={href}>View details <span aria-hidden="true">↗</span></Link> : null}</div></article>;
+    const price = pricedResources.has(resource.key) ? money(record.price ?? record.amount ?? record.rate, text(record.currency) || "USD") : "";
+    return <article className="feature-card" style={{ "--item-index": index } as React.CSSProperties} key={recordIdentifier(record) || index}><FeatureImage record={record} priority={index < 2} /><div className="feature-card-copy"><div className="feature-card-top"><span>{String(index + 1).padStart(2, "0")}</span>{price ? <strong>{price}</strong> : null}</div><h2>{title(record)}</h2>{summary(record) ? <p>{summary(record)}</p> : null}<Facts record={record} limit={3} includePricing={pricedResources.has(resource.key)} />{href ? <Link className="feature-detail-link" href={href}>View details <span aria-hidden="true">↗</span></Link> : null}</div></article>;
   })}</section>;
 }
 
 function FeatureDetail({ feature, record }: { feature: ResolvedPublicFeature; record: PublicRecord }) {
-  return <article className="feature-detail"><div className="feature-detail-grid"><div><Link className="feature-back" href={feature.path}>← Back to {feature.title.toLowerCase()}</Link><p className="eyebrow">{feature.title}</p><h1>{title(record)}</h1>{summary(record) ? <div className="feature-detail-body">{summary(record).split("\n").filter(Boolean).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div> : null}<Facts record={record} /></div><FeatureImage record={record} sizes="(max-width: 900px) 100vw, 45vw" priority /></div></article>;
+  return <article className="feature-detail"><div className="feature-detail-grid"><div><Link className="feature-back" href={feature.path}>← Back to {feature.title.toLowerCase()}</Link><p className="eyebrow">{feature.title}</p><h1>{title(record)}</h1>{summary(record) ? <div className="feature-detail-body">{summary(record).split("\n").filter(Boolean).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div> : null}<Facts record={record} includePricing={pricedResources.has(feature.read ?? "")} /></div><FeatureImage record={record} sizes="(max-width: 900px) 100vw, 45vw" priority /></div></article>;
 }
 
 function detailDefaults(feature: ResolvedPublicFeature, record: PublicRecord) {
