@@ -28,40 +28,22 @@ export function safeHref(value: unknown): value is string {
 export function siteNavigationLinks(manifest: Manifest): SiteNavLink[] {
   const features = manifestFeatures(manifest).filter((feature) => featureEnabled(manifest, feature));
   const featureByPath = new Map(features.map((feature) => [feature.path, feature]));
+  const pageByPath = new Map(manifest.pages.map((page) => [page.path, page]));
   const knownPaths = new Set([...manifest.pages.map((page) => page.path), ...features.map((feature) => feature.path)]);
   const configured = (manifest.navigation.main ?? []).flatMap((item) => {
     if (!safeHref(item.href)) return [];
     if (item.href.startsWith("/") && !knownPaths.has(item.href.split(/[?#]/)[0])) return [];
     const feature = featureByPath.get(item.href);
-    if (feature?.showInNavigation === false) return [];
     return [{
       label: item.label || feature?.navigationLabel || feature?.title || item.href,
       href: item.href,
-      description: feature?.description,
+      description: item.description || pageByPath.get(item.href.split(/[?#]/)[0])?.excerpt || undefined,
       module: feature?.module,
     }];
   });
   const source: SiteNavLink[] = configured.length
     ? configured
-    : manifest.pages.map((page) => ({ label: page.title, href: page.path }));
-  const seen = new Set(source.map((item) => item.href));
-  // Preserve the editor's explicit ordering; surface browseable content before
-  // automatically discovered utility forms in the remaining space.
-  const contentPriority = ["products", "services", "menu-items", "projects", "posts", "gallery-items", "events"];
-  const navigationRank = (feature: (typeof features)[number]) => {
-    const priority = contentPriority.indexOf(feature.read ?? "");
-    return priority >= 0 ? priority : feature.read && feature.showRead !== false ? 20 : 30;
-  };
-  for (const feature of [...features].sort((a, b) => navigationRank(a) - navigationRank(b))) {
-    if (feature.showInNavigation === false || seen.has(feature.path)) continue;
-    source.push({
-      label: feature.navigationLabel || feature.title,
-      href: feature.path,
-      description: feature.description,
-      module: feature.module,
-    });
-    seen.add(feature.path);
-  }
+    : manifest.pages.map((page) => ({ label: page.title, href: page.path, description: page.excerpt || undefined }));
   return source.filter((item, index) => source.findIndex((other) => other.href === item.href) === index);
 }
 

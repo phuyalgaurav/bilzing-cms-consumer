@@ -14,7 +14,13 @@ type SafeCmsImageProps = {
 };
 
 export function SafeCmsImage({ src, alt, sizes, className, placeholderClassName, placeholder, priority = false }: SafeCmsImageProps) {
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState("");
+  const [loadedSrc, setLoadedSrc] = useState("");
+  const failed = failedSrc === src;
+  const loaded = loadedSrc === src;
   if (!src || failed) return <div className={placeholderClassName} aria-hidden="true"><span>{placeholder}</span></div>;
-  return <div className={className}><Image src={src} alt={alt} fill sizes={sizes} priority={priority} unoptimized onError={() => setFailed(true)} /></div>;
+  return <div className={`${className} cms-image ${loaded ? "is-loaded" : "is-loading"}`} data-image-state={loaded ? "loaded" : "loading"}>
+    <span className="cms-image-loading" aria-hidden="true" />
+    <Image src={src} alt={alt} fill sizes={sizes} priority={priority} unoptimized onLoad={() => setLoadedSrc(src)} onError={() => setFailedSrc(src)} />
+  </div>;
 }

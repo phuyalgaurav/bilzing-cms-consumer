@@ -8,11 +8,13 @@ const apiUrl = (process.env.CMS_API_URL ?? "http://localhost:8000").replace(/\/$
 const cachePublicData = process.env.NODE_ENV === "production";
 
 export type Section = { id: string; type: string; variant?: string; body?: string; title?: string; module?: string; resource?: string; bundleUrl?: string; props?: Record<string, unknown> };
+export type MediaAsset = { id: string; url: string; kind: "image" | "document"; mime_type: string; width?: number | null; height?: number | null; bytes?: number | null; checksum_sha256?: string; title: string; alt: string };
+export type MediaPreset = { key: string; label: string; role: string; aspect_ratio: string; min_width: number; min_height: number; sizes: string; fit: "cover" | "contain"; priority: boolean };
 export type ManifestPage = { path: string; title: string; excerpt: string; seo: { title?: string; description?: string; canonical_url?: string; og_image?: string; robots?: string }; sections: Section[] };
 export type ResourceField = {
   key: string;
   label: string;
-  type: "text" | "textarea" | "email" | "url" | "number" | "date" | "datetime" | "time" | "select" | "boolean" | "json" | "relation" | "file";
+  type: "text" | "textarea" | "email" | "url" | "number" | "date" | "datetime" | "time" | "select" | "boolean" | "json" | "relation" | "file" | "media" | "media_list";
   required: boolean;
   options?: Array<[string, string]>;
   help_text?: string;
@@ -33,10 +35,13 @@ export type Manifest = {
   site: { tenant_key: string; name: string; canonical_domain: string; active: boolean; access: "public" | "password_protected" | "authenticated" | "invite_only" };
   branding: Record<string, string>;
   theme: Record<string, string>;
-  navigation: Record<string, Array<{ label?: string; href?: string }>>;
+  navigation: Record<string, Array<{ label?: string; href?: string; description?: string }>>;
+  navigation_options?: { directory_enabled?: boolean };
   footer: { text?: string; links?: Array<{ label?: string; href?: string }> };
   seo: { title?: string; description?: string; favicon_url?: string; robots?: string };
-  hero: { version?: string; sdk_version?: string; cta_label?: string; cta_href?: string };
+  hero: { version?: string; sdk_version?: string; cta_label?: string; cta_href?: string; media_slots?: Record<string, { media_id: string; preset?: string }> };
+  media?: Record<string, MediaAsset>;
+  media_presets?: Record<string, MediaPreset>;
   pages: ManifestPage[];
   features?: PublicFeature[];
   modules: Array<{ key: string; name?: string; description?: string; resources: Resource[] }>;

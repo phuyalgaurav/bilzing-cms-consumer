@@ -18,6 +18,7 @@ export function Breadcrumbs({ manifest, path, title }: { manifest: Manifest; pat
 }
 
 export function PageJourney({ manifest, path }: { manifest: Manifest; path: string }) {
+  if (path === "/") return null;
   const links = siteNavigationLinks(manifest);
   const action = primaryAction(links);
   const feature = resolvePublicFeature(manifest, path);
@@ -25,16 +26,16 @@ export function PageJourney({ manifest, path }: { manifest: Manifest; path: stri
     ? links.filter((item) => item.module === feature.module && item.href !== feature.path)
     : [];
   const broad = topLevelLinks(links).filter((item) => item.href !== "/" && item.href !== path);
-  const candidates = [...sameModule, ...broad, ...(action ? [action] : [])];
+  const candidates = [...(action ? [action] : []), ...sameModule, ...broad];
   const seen = new Set<string>();
   const next = candidates.filter((item) => {
     if (seen.has(item.href) || item.href === path) return false;
     seen.add(item.href);
     return true;
-  }).slice(0, path === "/" ? 6 : 3);
+  }).slice(0, 1);
   if (!next.length) return null;
   return <aside className="page-journey" aria-labelledby="page-journey-title">
-    <div className="page-journey-heading"><p>{path === "/" ? "Find your way" : "Next steps"}</p><h2 id="page-journey-title">{path === "/" ? "Explore this site" : "Continue exploring"}</h2></div>
+    <div className="page-journey-heading"><p>Next step</p><h2 id="page-journey-title">Continue from here</h2></div>
     <div className="page-journey-grid">{next.map((item, index) => <Link href={item.href} key={item.href}>
       <span>{String(index + 1).padStart(2, "0")}</span>
       <strong>{item.label}</strong>

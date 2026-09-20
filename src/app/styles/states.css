@@ -1,0 +1,58 @@
+/* Shared finishing layer for generated feature, utility, and access pages. */
+.cms-image { background: color-mix(in srgb, var(--primary-color) 7%, var(--surface-color)); }
+.cms-image-loading { position: absolute; inset: 0; z-index: 0; background: linear-gradient(110deg, transparent 18%, color-mix(in srgb, var(--surface-color) 70%, transparent) 42%, transparent 66%), color-mix(in srgb, var(--primary-color) 7%, var(--surface-color)); background-size: 220% 100%; animation: media-placeholder-shift 1.6s ease-in-out infinite; transition: opacity 180ms ease; }
+.cms-image img { z-index: 1; opacity: 0; transition: opacity 180ms ease; }
+.cms-image.is-loaded img { opacity: 1; }
+.cms-image.is-loaded .cms-image-loading { opacity: 0; pointer-events: none; }
+@keyframes media-placeholder-shift { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .cms-image-loading { animation: none; }
+  .cms-image img, .cms-image-loading { transition: none; }
+}
+.preview-bar { padding: 11px 20px; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent); background: var(--primary-color); color: var(--background-color); font-size: .62rem; letter-spacing: .16em; }
+.site-directory { width: min(1120px, calc(100% - 48px)); border: 1px solid color-mix(in srgb, var(--text-color) 20%, transparent); border-radius: 0; background: var(--background-color); box-shadow: 0 30px 80px color-mix(in srgb, var(--text-color) 18%, transparent); }
+.site-directory::backdrop { background: color-mix(in srgb, var(--text-color) 58%, transparent); backdrop-filter: blur(5px); }
+.directory-content { padding: clamp(24px, 5vw, 54px); }
+.directory-heading { margin-bottom: 42px; padding-block: 0 22px; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent); background: transparent; }
+.directory-heading p, .directory-search > span, .directory-count { font-size: .62rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.directory-heading h2 { font-family: var(--heading-font-family), Georgia, serif; font-size: clamp(2.5rem, 6vw, 5.5rem); font-weight: 500; letter-spacing: -.06em; line-height: .9; }
+.directory-search input { min-height: 54px; border-width: 0 0 1px; border-color: color-mix(in srgb, var(--text-color) 24%, transparent); border-radius: 0; background: transparent; font-family: var(--heading-font-family), Georgia, serif; font-size: 1.4rem; }
+.directory-grid { gap: 0; border-top: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent); border-left: 0; }
+.directory-group { padding: 0; border: 0; border-right: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent); border-radius: 0; }
+.directory-page { min-height: 150px; padding: 22px; border-radius: 0; font-family: var(--heading-font-family), Georgia, serif; font-size: 1.35rem; font-weight: 500; }
+.directory-page small { font-family: var(--font-family), Arial, sans-serif; font-size: .75rem; }
+.directory-children { padding: 0 22px 18px; }
+.directory-children a { border-radius: 0; padding-inline: 0; font-size: .66rem; font-weight: 760; letter-spacing: .1em; text-transform: uppercase; }
+.directory-grid a:hover, .directory-grid a[aria-current="page"] { background: transparent; color: var(--primary-color); }
+.system-state { place-items: start center; padding: clamp(110px, 18vw, 240px) 24px; }
+.system-state section { width: min(900px, 100%); padding: 0 0 30px; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 22%, transparent); border-radius: 0; background: transparent; }
+.system-state h1 { max-width: 850px; font-size: clamp(3.5rem, 9vw, 8.5rem); line-height: .86; }
+.system-state section > p:not(.eyebrow) { max-width: 540px; margin-top: 30px; }
+.access-form { max-width: 480px; gap: 22px; margin-top: 44px; }
+.access-form label { font-size: .64rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.access-form input { min-height: 52px; margin-top: 6px; font-size: 1rem; }
+.data-error { padding: 26px 0; border: 0; border-top: 1px solid color-mix(in srgb, #b77905 50%, transparent); border-bottom: 1px solid color-mix(in srgb, #b77905 50%, transparent); background: transparent; }
+.sample-notice { margin: 0 0 28px; padding: 12px 0; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--primary-color) 45%, transparent); background: transparent; font-size: .68rem; letter-spacing: .03em; }
+.feature-facts { margin-top: 34px; }
+.feature-facts div { padding-block: 14px; border-top-color: color-mix(in srgb, var(--text-color) 18%, transparent); }
+.feature-facts dt { font-size: .62rem; letter-spacing: .14em; }
+.review-wall { columns: 3 280px; column-gap: 0; }
+.review-wall blockquote { margin-bottom: 0; border-right: 0; border-bottom: 0; padding: clamp(26px, 4vw, 52px); }
+.review-wall blockquote + blockquote { border-left: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent); }
+.review-wall blockquote > p { font-family: var(--heading-font-family), Georgia, serif; font-weight: 500; }
+.info-panels { gap: 0; }
+.info-panels article { border-right: 0; border-bottom: 0; }
+.info-panels article:nth-child(even) { border-left: 0; }
+@media (max-width: 640px) {
+  .site-directory { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
+  .directory-content { padding: 20px; }
+  .directory-heading { margin-bottom: 28px; }
+  .directory-heading h2 { font-size: 3rem; }
+  .directory-page { min-height: 110px; }
+  .system-state { padding-inline: 20px; }
+  .system-state h1 { font-size: clamp(3.3rem, 16vw, 5.5rem); }
+  .review-wall blockquote, .review-wall blockquote + blockquote { border-left: 0; border-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent); }
+}
+.form-message:focus { outline: 2px solid color-mix(in srgb, var(--primary-color) 55%, transparent); outline-offset: 6px; }
+.error-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+.error-actions .button-primary, .error-actions .button-secondary { margin-top: 0; }

@@ -4,20 +4,18 @@ import { useEffect } from "react";
 
 export function ScrollReveal() {
   useEffect(() => {
-    document.documentElement.classList.add("js");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const targets = document.querySelectorAll<HTMLElement>(
       ".page-intro, .hero, .section-anchor, .feature-intro, .feature-detail, .page-journey, .site-footer",
     );
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      targets.forEach((target) => target.classList.add("is-visible"));
-      return;
-    }
     const observer = new IntersectionObserver(
       (entries) => entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
+        if (!entry.isIntersecting) return;
+        entry.target.animate(
+          [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "translateY(0)" }],
+          { duration: 420, easing: "cubic-bezier(.4,0,.2,1)", fill: "both" },
+        );
+        observer.unobserve(entry.target);
       }),
       { threshold: 0.08, rootMargin: "0px 0px -36px" },
     );

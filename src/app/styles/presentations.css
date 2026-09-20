@@ -1,0 +1,40 @@
+/* Closed presentation styles vary the silhouette without changing data access. */
+.site-presentation-services { --content-width: 1180px; --section-spacing: 72px; --page-spacing: 42px; }
+.site-presentation-services .section-heading { grid-template-columns: minmax(220px, .38fr) minmax(0, .62fr); align-items: start; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--text-color) 20%, transparent); }
+.site-presentation-services :is(.section-heading h2, .prose h2, .form-intro h1, .form-intro h2) { max-width: 680px; font-size: clamp(2.1rem, 4vw, 4rem); line-height: 1; }
+.site-presentation-services :is(.editorial-grid, .feature-grid) { border-left: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent); }
+.site-presentation-services :is(.editorial-card, .feature-card) { background: var(--surface-color); }
+.site-presentation-services .form-section { grid-template-columns: minmax(260px, .42fr) minmax(0, .58fr); }
+
+.site-presentation-catalog { --content-width: 1480px; --section-spacing: 68px; --page-spacing: 36px; }
+.site-presentation-catalog :is(.page-intro h1, .feature-intro h1, .section-heading h2, .prose h2, .cta h2, .form-intro h1, .form-intro h2) { font-family: var(--font-family), Arial, sans-serif; font-weight: 850; letter-spacing: -.055em; line-height: .88; text-transform: uppercase; }
+.site-presentation-catalog .section-heading { display: block; padding-bottom: 22px; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 22%, transparent); }
+.site-presentation-catalog .section-heading h2 { max-width: 1100px; font-size: clamp(2.4rem, 5.6vw, 6.4rem); }
+.site-presentation-catalog :is(.editorial-grid, .feature-grid, .product-card-grid) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.site-presentation-catalog :is(.editorial-card, .feature-card, .product-card-2) { background: transparent; }
+.site-presentation-catalog .product-card-2-media { min-height: 330px; }
+.site-presentation-catalog .cta { background: var(--accent-color); color: var(--primary-color); }
+.site-presentation-catalog .cta :is(.eyebrow, p) { color: color-mix(in srgb, var(--primary-color) 82%, transparent); }
+.site-presentation-catalog .cta .button-primary { border-color: var(--primary-color); background: var(--primary-color); color: var(--accent-color); }
+
+.site-presentation-hospitality { --content-width: 1320px; --section-spacing: 96px; }
+.site-presentation-hospitality :is(.standalone-media, .feature-image, .feature-image-placeholder) { border-radius: var(--media-radius); }
+.site-presentation-hospitality .section-heading { grid-template-columns: minmax(0, .62fr) minmax(260px, .38fr); }
+.site-presentation-hospitality :is(.editorial-card, .feature-card, .plan-grid article) { border-radius: var(--card-radius); }
+
+.site-presentation-community { --content-width: 1160px; --section-spacing: 76px; }
+.site-presentation-community .section-heading { display: block; max-width: 850px; }
+.site-presentation-community :is(.editorial-grid, .feature-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.site-presentation-community :is(.editorial-card, .feature-card) { min-height: 0; }
+
+@media (max-width: 1100px) {
+  .site-presentation-catalog :is(.editorial-grid, .feature-grid, .product-card-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .site-presentation-services :is(.section-heading, .form-section) { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .site-presentation-catalog :is(.editorial-grid, .feature-grid, .product-card-grid),
+  .site-presentation-community :is(.editorial-grid, .feature-grid) { grid-template-columns: 1fr; }
+  .site-presentation-catalog .product-card-2-media { min-height: 250px; }
+}

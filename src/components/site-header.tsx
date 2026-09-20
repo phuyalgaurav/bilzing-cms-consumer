@@ -4,15 +4,16 @@ import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Manifest } from "@/lib/manifest";
-import { isCurrentLink, navigationGroups, safeHref, siteNavigationLinks, topLevelLinks, type SiteNavLink } from "@/lib/site-navigation";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { isCurrentLink, navigationGroups, primaryAction, safeHref, siteNavigationLinks, topLevelLinks, type SiteNavLink } from "@/lib/site-navigation";
 
 export function SiteBrand({ manifest }: { manifest: Manifest }) {
   const logo = manifest.branding.logo_url;
+  const [logoFailed, setLogoFailed] = useState(false);
+  const hasSafeLogo = !logoFailed && Boolean((logo?.startsWith("/") && !logo.startsWith("//")) || logo?.startsWith("https://") || logo?.startsWith("http://localhost"));
   return <Link href="/" className="brand" aria-label={`${manifest.site.name} home`}>
-    {logo?.startsWith("https://") || logo?.startsWith("http://localhost")
-      ? <Image src={logo} alt="" width={160} height={48} unoptimized />
-      : <><span className="brand-mark" aria-hidden="true">{manifest.site.name.slice(0, 1)}</span><span className="brand-name">{manifest.site.name}</span></>}
+    {hasSafeLogo
+      ? <Image src={logo ?? ""} alt="" width={160} height={48} unoptimized onError={() => setLogoFailed(true)} />
+      : <span className="brand-name brand-name-fallback">{manifest.site.name}</span>}
   </Link>;
 }
 
@@ -38,12 +39,14 @@ export function SiteHeader({ manifest, path }: { manifest: Manifest; path: strin
     return () => window.removeEventListener("scroll", update);
   }, []);
   const links = siteNavigationLinks(manifest);
-  const action = safeHref(manifest.hero.cta_href) && manifest.hero.cta_label
+  const authoredAction = safeHref(manifest.hero.cta_href) && manifest.hero.cta_label
     ? { href: manifest.hero.cta_href, label: manifest.hero.cta_label } : undefined;
+  const action = authoredAction ?? primaryAction(links);
   const directoryLinks = action && !links.some((item) => item.href === action.href) ? [...links, action] : links;
   const primary = topLevelLinks(links).filter((item) => item.href !== action?.href).slice(0, 5);
   const groups = navigationGroups(directoryLinks, query);
   const count = groups.reduce((total, group) => total + 1 + group.children.length, 0);
+  const directoryIsDesktopUtility = manifest.navigation_options?.directory_enabled === true;
 
   function closeDirectory() { dialog.current?.close(); }
   function openDirectory() {
@@ -60,9 +63,9 @@ export function SiteHeader({ manifest, path }: { manifest: Manifest; path: strin
       <nav className="desktop-nav" aria-label="Primary navigation">
         {primary.map((item) => <NavLink item={item} path={path} key={item.href} />)}
       </nav>
-      <div className="header-actions"><ThemeToggle />
+      <div className="header-actions">
         {action ? <NavLink item={action} path={path} className="nav-action" /> : null}
-        {directoryLinks.length ? <button ref={trigger} type="button" className="directory-trigger" aria-haspopup="dialog" aria-controls={dialogId} aria-expanded={open} onClick={openDirectory}>
+        {directoryLinks.length ? <button ref={trigger} type="button" className={`directory-trigger ${directoryIsDesktopUtility ? "" : "directory-trigger-mobile-only"}`.trim()} aria-haspopup="dialog" aria-controls={dialogId} aria-expanded={open} onClick={openDirectory}>
           <span className="directory-label-desktop">All pages</span><span className="directory-label-mobile">Menu</span><span aria-hidden="true">☰</span>
         </button> : null}
       </div>

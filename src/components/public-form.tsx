@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { Resource, ResourceField } from "@/lib/manifest";
+import { fieldFromPublicError, publicFormGroups, publicFormGuidance, publicFormSuccess, publicFormWorkflow, type PublicFormWorkflow } from "@/lib/form-workflow";
 
 type PublicFormProps = {
   moduleKey: string;
@@ -12,6 +13,7 @@ type PublicFormProps = {
   options?: Record<string, Array<{ value: string; label: string; payload?: unknown }>>;
   headingLevel?: "h1" | "h2";
   defaults?: Record<string, string | number | boolean>;
+  workflow?: PublicFormWorkflow;
 };
 
 function inputType(field: ResourceField) {
@@ -22,54 +24,86 @@ function inputType(field: ResourceField) {
   return "text";
 }
 
-function Field({ field, idPrefix, options, defaultValue }: { field: ResourceField; idPrefix: string; options?: Array<{ value: string; label: string; payload?: unknown }>; defaultValue?: string | number | boolean }) {
+function Field({ field, idPrefix, options, defaultValue, invalid = false }: { field: ResourceField; idPrefix: string; options?: Array<{ value: string; label: string; payload?: unknown }>; defaultValue?: string | number | boolean; invalid?: boolean }) {
   const id = `${idPrefix}-${field.key}`;
   if (field.type === "relation" && !options?.length) {
     return <label htmlFor={id}><span>{field.label}</span><select id={id} disabled><option>No options available</option></select><small>This request is not available yet. Please contact the team for help.</small></label>;
   }
   if (field.type === "json" && options?.length) {
-    return <fieldset className="form-wide form-options"><legend>{field.label}{field.required ? " *" : ""}</legend>{options.map((option) => <label key={option.value}><input name={field.key} type="checkbox" value={JSON.stringify(option.payload ?? { id: option.value })} /><span>{option.label}</span></label>)}</fieldset>;
+    return <fieldset className="form-wide form-options" aria-invalid={invalid || undefined} aria-required={field.required || undefined}><legend>{field.label}{field.required ? " *" : ""}</legend>{options.map((option) => <label key={option.value}><input name={field.key} type="checkbox" value={JSON.stringify(option.payload ?? { id: option.value })} /><span>{option.label}</span></label>)}</fieldset>;
   }
   if (field.type === "boolean") {
-    return <label className="form-check" htmlFor={id}><input id={id} name={field.key} type="checkbox" value="true" defaultChecked={defaultValue === true} /><span>{field.label}</span></label>;
+    return <label className="form-check" htmlFor={id}><input id={id} name={field.key} type="checkbox" value="true" required={field.required} aria-invalid={invalid || undefined} defaultChecked={defaultValue === true} /><span>{field.label}{field.required ? " *" : ""}</span></label>;
   }
   if ((field.type === "select" && field.options?.length) || options?.length) {
     const choices = options ?? field.options?.map(([value, label]) => ({ value, label })) ?? [];
-    return <label htmlFor={id}><span>{field.label}{field.required ? " *" : ""}</span><select id={id} name={field.key} required={field.required} defaultValue={defaultValue === undefined ? "" : String(defaultValue)}><option value="">Choose an option</option>{choices.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select>{field.help_text ? <small>{field.help_text}</small> : null}</label>;
+    return <label htmlFor={id}><span>{field.label}{field.required ? " *" : ""}</span><select id={id} name={field.key} required={field.required} aria-invalid={invalid || undefined} defaultValue={defaultValue === undefined ? "" : String(defaultValue)}><option value="">Choose an option</option>{choices.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select>{field.help_text ? <small>{field.help_text}</small> : null}</label>;
   }
   if (field.key === "items" && !options?.length) return <label className="form-wide" htmlFor={id}><span>What would you like to order?</span><textarea id={id} name={field.key} rows={4} required placeholder="One item per line. Include quantities or any special requests." /><small>This sends an order request. Availability and the final price must be confirmed by the team.</small></label>;
   if (field.type === "textarea" || field.type === "json") {
-    return <label className="form-wide" htmlFor={id}><span>{field.label}{field.required ? " *" : ""}</span><textarea id={id} name={field.key} required={field.required} rows={field.type === "json" ? 3 : 5} placeholder={field.type === "json" ? "Add the requested details" : undefined} defaultValue={defaultValue === undefined ? "" : String(defaultValue)} />{field.help_text ? <small>{field.help_text}</small> : null}</label>;
+    return <label className="form-wide" htmlFor={id}><span>{field.label}{field.required ? " *" : ""}</span><textarea id={id} name={field.key} required={field.required} aria-invalid={invalid || undefined} rows={field.type === "json" ? 3 : 5} placeholder={field.type === "json" ? "Add the requested details" : undefined} defaultValue={defaultValue === undefined ? "" : String(defaultValue)} />{field.help_text ? <small>{field.help_text}</small> : null}</label>;
   }
-  return <label htmlFor={id}><span>{field.key === "customer" ? "Your name" : field.label}{field.required ? " *" : ""}</span><input id={id} name={field.key} type={inputType(field)} required={field.required} step={field.type === "number" ? field.key === "rating" ? 1 : "any" : undefined} min={field.key === "rating" ? 1 : undefined} max={field.key === "rating" ? 5 : undefined} defaultValue={defaultValue === undefined || typeof defaultValue === "boolean" ? "" : defaultValue} />{field.help_text ? <small>{field.help_text}</small> : null}</label>;
+  return <label htmlFor={id}><span>{field.key === "customer" ? "Your name" : field.label}{field.required ? " *" : ""}</span><input id={id} name={field.key} type={inputType(field)} required={field.required} aria-invalid={invalid || undefined} step={field.type === "number" ? field.key === "rating" ? 1 : "any" : undefined} min={field.key === "rating" ? 1 : undefined} max={field.key === "rating" ? 5 : undefined} defaultValue={defaultValue === undefined || typeof defaultValue === "boolean" ? "" : defaultValue} />{field.help_text ? <small>{field.help_text}</small> : null}</label>;
 }
 
-export function PublicForm({ moduleKey, resource, title, description, submitLabel = "Submit", options = {}, headingLevel = "h2", defaults = {} }: PublicFormProps) {
+export function PublicForm({ moduleKey, resource, title, description, submitLabel = "Submit", options = {}, headingLevel = "h2", defaults = {}, workflow: workflowOverride }: PublicFormProps) {
   const idPrefix = useId().replaceAll(":", "");
   const Heading = headingLevel;
+  const workflow = workflowOverride ?? publicFormWorkflow(moduleKey, resource.key);
+  const guidanceId = `${idPrefix}-guidance`;
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [invalidField, setInvalidField] = useState("");
+  const [step, setStep] = useState(0);
   const messageRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
-    if (message && (state === "sent" || state === "error")) messageRef.current?.focus();
-  }, [message, state]);
+    if (message && !invalidField && (state === "sent" || state === "error")) messageRef.current?.focus();
+  }, [invalidField, message, state]);
   const allowed = new Set(resource.public_create_fields ?? []);
   const fields = (resource.fields ?? []).filter((field) => allowed.has(field.key) && field.type !== "file" && field.key !== "source"
     && !(field.type === "relation" && !field.required && !options[field.key]?.length)
     && !(field.type === "json" && !field.required && field.key !== "items" && !options[field.key]?.length));
   const unavailable = fields.some((field) => field.type === "relation" && field.required && !options[field.key]?.length);
+  const groups = publicFormGroups(workflow, fields);
+  const staged = fields.length >= 8 && groups.length > 1;
+  const activeStep = Math.min(step, Math.max(0, groups.length - 1));
+  const stepForField = (fieldKey: string) => Math.max(0, groups.findIndex((group) => group.fields.some((field) => field.key === fieldKey)));
+
+  function advance(event: React.MouseEvent<HTMLButtonElement>) {
+    const fieldset = event.currentTarget.closest("fieldset");
+    const missingChoice = groups[activeStep]?.fields.find((field) => field.required && field.type === "json" && options[field.key]?.length
+      && !fieldset?.querySelector<HTMLInputElement>(`input[name="${CSS.escape(field.key)}"]:checked`));
+    if (missingChoice) {
+      setState("error"); setMessage(`Choose at least one option for ${missingChoice.label.toLowerCase()}.`); setInvalidField(missingChoice.key);
+      fieldset?.querySelector<HTMLInputElement>(`input[name="${CSS.escape(missingChoice.key)}"]`)?.focus();
+      return;
+    }
+    const invalid = fieldset?.querySelector<HTMLElement>(":invalid");
+    if (invalid) { invalid.focus(); (invalid as HTMLInputElement).reportValidity?.(); return; }
+    setStep((current) => Math.min(groups.length - 1, current + 1));
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (unavailable || state === "sending") return;
+    const form = event.currentTarget;
+    const firstInvalid = form.querySelector<HTMLElement>(":invalid");
+    if (firstInvalid) {
+      const fieldName = firstInvalid.getAttribute("name") ?? "";
+      setStep(stepForField(fieldName));
+      window.requestAnimationFrame(() => { firstInvalid.focus(); (firstInvalid as HTMLInputElement).reportValidity?.(); });
+      return;
+    }
     setState("sending");
     setMessage("");
-    const form = event.currentTarget;
+    setInvalidField("");
     const formData = new FormData(form);
     const missingChoice = fields.find((field) => field.required && field.type === "json" && options[field.key]?.length && !formData.getAll(field.key).length);
     if (missingChoice) {
       setState("error");
       setMessage(`Choose at least one option for ${missingChoice.label.toLowerCase()}.`);
+      setInvalidField(missingChoice.key);
+      setStep(stepForField(missingChoice.key));
       form.querySelector<HTMLInputElement>(`input[name="${CSS.escape(missingChoice.key)}"]`)?.focus();
       return;
     }
@@ -105,12 +139,19 @@ export function PublicForm({ moduleKey, resource, title, description, submitLabe
       form.reset();
       setState("sent");
       const result = await response.json().catch(() => ({})) as { mock?: boolean };
-      setMessage(result.mock ? "Mock submission accepted. Nothing was sent or saved." : "Thank you. Your request has been received.");
+      setMessage(result.mock ? "Mock submission accepted. Nothing was sent or saved." : publicFormSuccess(workflow));
       return;
     }
     const body = await response.json().catch(() => ({})) as { detail?: string };
+    const responseMessage = body.detail ?? "We could not send this request. Please review the form and try again.";
+    const responseField = fieldFromPublicError(responseMessage, allowed);
     setState("error");
-    setMessage(body.detail ?? "We could not send this request. Please try again.");
+    setMessage(responseMessage);
+    setInvalidField(responseField);
+    if (responseField) {
+      setStep(stepForField(responseField));
+      window.requestAnimationFrame(() => form.querySelector<HTMLElement>(`[name="${CSS.escape(responseField)}"]`)?.focus());
+    }
     } catch {
       setState("error");
       setMessage("We could not confirm delivery. Your details are still here. Check your connection before trying again.");
@@ -119,10 +160,18 @@ export function PublicForm({ moduleKey, resource, title, description, submitLabe
 
   if (!fields.length) return null;
   return <section className="section form-section">
-    <div className="form-intro"><Heading>{title}</Heading>{description ? <p>{description}</p> : null}</div>
-    <form className="public-form" onSubmit={submit} aria-busy={state === "sending"}>
-      <div className="form-grid">{fields.map((field) => <Field field={field} idPrefix={idPrefix} options={options[field.key]} defaultValue={defaults[field.key]} key={field.key} />)}</div>
-      <button type="submit" disabled={state === "sending" || unavailable}>{state === "sending" ? "Sending…" : submitLabel}<span aria-hidden="true">↗</span></button>
+    <div className="form-intro"><Heading>{title}</Heading>{description ? <p>{description}</p> : null}<div className="form-assurance" id={guidanceId}><p>{publicFormGuidance(workflow)}</p><p><strong>Before you send:</strong> fields marked * are required. Only include information needed for this request.</p></div></div>
+    <form className="public-form" noValidate onSubmit={submit} onInput={(event) => { if ((event.target as HTMLInputElement).name === invalidField) setInvalidField(""); }} aria-busy={state === "sending"} aria-describedby={guidanceId}>
+      {staged ? <p className="form-progress" aria-live="polite">Step {activeStep + 1} of {groups.length} · {groups[activeStep]?.label}</p> : null}
+      {groups.map((group, groupIndex) => <fieldset className="form-group" hidden={staged && groupIndex !== activeStep} key={group.key}>
+        <legend>{group.label}</legend>
+        <div className="form-grid">{group.fields.map((field) => <Field field={field} idPrefix={idPrefix} options={options[field.key]} defaultValue={defaults[field.key]} invalid={invalidField === field.key} key={field.key} />)}</div>
+        {staged ? <div className="form-step-actions">
+          {groupIndex > 0 ? <button className="form-back" type="button" onClick={() => setStep((current) => Math.max(0, current - 1))}>Back</button> : null}
+          {groupIndex < groups.length - 1 ? <button type="button" onClick={advance}>Continue <span aria-hidden="true">→</span></button> : <button type="submit" disabled={state === "sending" || unavailable}>{state === "sending" ? "Sending…" : submitLabel}<span aria-hidden="true">↗</span></button>}
+        </div> : null}
+      </fieldset>)}
+      {!staged ? <button type="submit" disabled={state === "sending" || unavailable}>{state === "sending" ? "Sending…" : submitLabel}<span aria-hidden="true">↗</span></button> : null}
       {unavailable ? <p className="form-message" role="status">This request is currently unavailable because there are no options to choose from.</p> : null}
       {message ? <p ref={messageRef} tabIndex={-1} className={`form-message ${state}`} role={state === "error" ? "alert" : "status"}>{message}</p> : null}
     </form>
