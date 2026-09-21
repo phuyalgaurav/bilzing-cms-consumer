@@ -8,7 +8,7 @@ const apiUrl = (process.env.CMS_API_URL ?? "http://localhost:8000").replace(/\/$
 const cachePublicData = process.env.NODE_ENV === "production";
 
 export type Section = { id: string; type: string; variant?: string; body?: string; title?: string; module?: string; resource?: string; bundleUrl?: string; props?: Record<string, unknown> };
-export type MediaAsset = { id: string; url: string; kind: "image" | "document"; mime_type: string; width?: number | null; height?: number | null; bytes?: number | null; checksum_sha256?: string; title: string; alt: string };
+export type MediaAsset = { id: string; url: string; kind: "image" | "document"; mime_type: string; width?: number | null; height?: number | null; bytes?: number | null; checksum_sha256?: string; dominant_color?: string; credit?: string; copyright_owner?: string; rights_status?: "unknown" | "cleared" | "restricted" | "expired"; rights_expires_at?: string | null; title: string; alt: string };
 export type MediaPreset = { key: string; label: string; role: string; aspect_ratio: string; min_width: number; min_height: number; sizes: string; fit: "cover" | "contain"; priority: boolean };
 export type ManifestPage = { path: string; title: string; excerpt: string; seo: { title?: string; description?: string; canonical_url?: string; og_image?: string; robots?: string }; sections: Section[] };
 export type ResourceField = {

@@ -49,7 +49,7 @@ function CmsImage({ manifest, record, alt, priority = false }: { manifest: Manif
   const media = resolveMedia(manifest, record, alt);
   if (!media.src) return null;
   const presentation = mediaPresentation(media, "(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw");
-  return <SafeCmsImage src={media.src} alt={media.alt} sizes={presentation.sizes} priority={priority || presentation.priority} className={`media-wrap ${presentation.className}`.trim()} placeholderClassName={`media-placeholder ${presentation.className}`.trim()} placeholder={alt.slice(0, 1)} />;
+  return <SafeCmsImage src={media.src} alt={media.alt} sizes={presentation.sizes} priority={priority || presentation.priority} objectPosition={presentation.objectPosition} mediaId={media.assetId} placeholderColor={media.dominantColor} className={`media-wrap ${presentation.className}`.trim()} placeholderClassName={`media-placeholder ${presentation.className}`.trim()} />;
 }
 
 function chapterLabel(section: Section) {
@@ -98,7 +98,7 @@ function HeroSection({ manifest, section }: { manifest: Manifest; section: Secti
   if (!section.title && !section.body && !image.src && !(href && ctaLabel)) return null;
   return <section className={`hero hero-${section.variant ?? "split"} ${image.src ? "hero-with-image" : "hero-without-image"}`}>
     <div className="hero-copy"><div className="hero-index" aria-hidden="true">01 <span /> {manifest.site.name}</div>{text(props.eyebrow) ? <p className="eyebrow">{text(props.eyebrow)}</p> : null}{section.title ? <h1>{section.title}</h1> : null}{section.body ? <p className="hero-lede">{section.body}</p> : null}{href && ctaLabel || secondaryHref && secondaryLabel ? <div className="hero-actions">{href && ctaLabel ? <Link className="button-primary" href={href} data-bilzing-conversion={text(props.conversion) || "hero-cta"}>{ctaLabel}<span aria-hidden="true">↗</span></Link> : null}{secondaryHref && secondaryLabel ? <Link className="button-secondary" href={secondaryHref}>{secondaryLabel}</Link> : null}</div> : null}</div>
-    {image.src ? <div className="hero-visual"><SafeCmsImage src={image.src} alt={image.alt} sizes={presentation.sizes} priority className={`hero-media ${presentation.className}`.trim()} placeholderClassName={`hero-media media-placeholder ${presentation.className}`.trim()} placeholder={(section.title || manifest.site.name).slice(0, 1)} /><span className="hero-visual-caption">{text(props.image_caption) || "A closer look"}</span></div> : null}
+    {image.src ? <div className="hero-visual"><SafeCmsImage src={image.src} alt={image.alt} sizes={presentation.sizes} priority objectPosition={presentation.objectPosition} mediaId={image.assetId} placeholderColor={image.dominantColor} className={`hero-media ${presentation.className}`.trim()} placeholderClassName={`hero-media media-placeholder ${presentation.className}`.trim()} /><span className="hero-visual-caption">{image.caption || image.credit || text(props.image_caption) || "A closer look"}</span></div> : null}
   </section>;
 }
 
@@ -106,7 +106,7 @@ function StandaloneImageSection({ manifest, section }: { manifest: Manifest; sec
   const media = resolveMedia(manifest, section.props ?? {}, section.title || "");
   if (!media.src) return null;
   const presentation = mediaPresentation(media, "(max-width: 900px) 100vw, 1200px");
-  return <section className="section media-section">{section.title ? <div className="section-heading"><h2>{section.title}</h2></div> : null}<figure className="media-figure"><SafeCmsImage src={media.src} alt={media.alt} sizes={presentation.sizes} priority={presentation.priority} className={`standalone-media ${presentation.className}`.trim()} placeholderClassName={`standalone-media media-placeholder ${presentation.className}`.trim()} placeholder={(section.title || "Image").slice(0, 1)} />{section.body ? <figcaption>{section.body}</figcaption> : null}</figure></section>;
+  return <section className="section media-section">{section.title ? <div className="section-heading"><h2>{section.title}</h2></div> : null}<figure className="media-figure"><SafeCmsImage src={media.src} alt={media.alt} sizes={presentation.sizes} priority={presentation.priority} objectPosition={presentation.objectPosition} mediaId={media.assetId} placeholderColor={media.dominantColor} className={`standalone-media ${presentation.className}`.trim()} placeholderClassName={`standalone-media media-placeholder ${presentation.className}`.trim()} />{media.caption || media.credit || section.body ? <figcaption>{media.caption || media.credit || section.body}</figcaption> : null}</figure></section>;
 }
 
 function Rating({ value }: { value: number }) {

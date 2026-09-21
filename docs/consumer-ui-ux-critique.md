@@ -9,14 +9,14 @@ Tenant admin: `http://everest-valley-local.admin.localhost:3002/media`
 
 The school site no longer has a broken image pipeline, but it does not yet have a fully consolidated one.
 
-Every image currently visible across the public school pages resolves through three tenant-owned Media Library assets. The five layout placements and three News records now use stable media identities. The admin exposes layout placements, post featured-media selection, reuse locations, draft preview, and image-only publishing for composition changes. This is a substantial and correct foundation.
+Every image currently visible across the public school pages resolves through three tenant-owned Media Library assets. The five layout placements and three News records now use stable media identities. The admin exposes layout placements, post featured-media selection, reuse locations, preset selection, captions, normalized focal controls, desktop/mobile crop previews, draft preview, and image-only publishing for composition changes. This is a substantial and correct foundation.
 
 The visual result is still thin and the system boundary is incomplete:
 
 - only three unique photographs carry the entire six-page school site;
 - Home receives three layout placements while News reuses the same three source photographs, so the improved editorial hierarchy still exposes the undersized library;
 - Student Life promises sport, music, clubs, service, arts, and friendships but illustrates only sport;
-- the admin can replace five existing slots but cannot define a page's intended image role, crop, focal point, caption, or new placement;
+- the admin can replace and semantically configure five existing slots but cannot add a new placement or compose a page in visual context;
 - the picker gives editors almost no information for choosing a suitable image;
 - layout, custom-hero, Page, and Post featured images use media IDs, while SEO, branding, galleries, partner logos, and many module records still use URL strings;
 - the consumer has a central resolver for composition images, but other renderers still discover images from arbitrary URL-shaped fields;
@@ -122,7 +122,7 @@ Acceptance gate: an editor can explain the role of every public image, and the r
 
 ### P0 — “Every image is media” is true only for five layout placements
 
-The current layout, hero, Page, and Post featured-image references are canonical. Page/Post retain read-only legacy URL fields only for migration compatibility; new writes use MediaBlock identities, public DTOs carry the asset metadata, and usage guards cover both relations. The rest of the platform is not consolidated. SEO open-graph images, business-profile logos/covers, team avatars/photos, products, events, services, rooms, properties, programs, galleries, projects, job photos, and many other resource fields remain URL-backed. Gallery values remain arrays of URL strings. Partner logos have a direct `next/image` path. The feature-page renderer still searches legacy `image`, `image_url`, `cover_image`, `thumbnail`, `photo`, `url`, and `src` during the migration window.
+The current layout, hero, Page/Post featured images, Gallery Item images, Service primary images, and Product primary images are canonical. Their models retain read-only legacy URL fields only for migration compatibility; new writes use MediaBlock identities, public DTOs carry the asset metadata, and usage guards cover each migrated relation. The rest of the platform is not consolidated. SEO open-graph images, business-profile logos/covers, team avatars/photos, events, rooms, properties, programs, album/project images, job photos, product variants/categories, and many other resource fields remain URL-backed. Multi-image gallery values on products/properties remain arrays of URL strings. Partner logos have a direct `next/image` path. The feature-page renderer still searches legacy `image`, `image_url`, `cover_image`, `thumbnail`, `photo`, `url`, and `src` during the migration window.
 
 #### How to fix
 
@@ -155,34 +155,34 @@ The new “Website image placements” panel is useful, but it is a replacement 
 
 Acceptance gate: a tenant editor can start from a public page, identify every image in visual order, replace or intentionally remove it, preview both major crop modes, and publish only image changes without developer access.
 
-### P1 — Crop behavior is hidden and destructive
+### P1 — Crop behavior was hidden and destructive; the composition slice is now controlled
 
-The two body sources are 3:2 images rendered inside fixed 16:9 boxes with `object-fit: cover`. The custom hero uses a separate code-owned crop. The selected-image preview in admin is another wide crop, while library/picker thumbnails are square crops. There is no focal-point data. An editor sees different crops in three places without being told which one will publish.
+The canonical composition-placement path now stores normalized placement-level focal coordinates, exposes the actual preset ratio in the selected-image preview, shows desktop and mobile crop frames, and applies the same `object-position` in the consumer. Preset, caption, focal point, media identity, and alt state are copied together by image-only publishing and participate in draft/live comparison. The remaining limitation is breadth: module resources, Page/Post featured-media controls, asset-level defaults, and generated derivatives do not yet share this crop contract.
 
 #### How to fix
 
-1. Add normalized focal coordinates to the asset as a default.
-2. Allow a placement-level focal override.
+1. Add normalized focal coordinates to the asset as a default; placement-level overrides are implemented for composition images.
+2. Extend the implemented placement-level focal override to Page/Post featured media and migrated module resources.
 3. Store crop mode and optional safe-area intent with the placement preset.
 4. Apply focal data consistently through CSS `object-position` or generated crop parameters.
-5. Show the actual target aspect ratio in the picker and selected-image control.
-6. Provide at least desktop and mobile preview frames before save.
+5. **Completed for composition placements:** show the actual target aspect ratio in the selected-image control.
+6. **Completed for composition placements:** provide desktop and mobile preview frames before save.
 7. Warn—not silently crop—when an asset is below the preset's minimum dimensions or is an unsuitable orientation.
 
 Acceptance gate: the subject remains intentionally framed in desktop and mobile previews, and the admin preview crop matches the consumer crop.
 
 ### P1 — The picker helps choose a file, not the right image
 
-The modal is clean but under-informed. It shows a square thumbnail and title only. It omits dimensions, orientation, file type, usage, rights, creation date, default alt text, and compatibility with the current slot. Search is text-only, and with a large library the first 100 items become an arbitrary hidden boundary.
+The placement-aware modal now shows dimensions, file type, alt readiness, named public usages, and a visible resolution warning; compatible images sort first. It also provides orientation, usage, and accessibility filters, while debounced text search queries the server even when the page supplied an initial asset list. Rights, creation date, tags, and true cursor pagination remain absent, and an unfiltered browse still stops at the server's maximum page size.
 
 #### How to fix
 
-1. Pass the placement preset and current page context into the picker.
-2. Show dimensions, orientation, file type, usage count, rights status, and alt readiness on each result.
-3. Rank compatible images first and visibly warn on weak resolution/orientation matches.
-4. Add filters for image/document, orientation, tags, unused/used, rights status, and date.
-5. Replace the fixed 100-item preload with server-side pagination or cursor search.
-6. Show “used on Home and About” rather than “used in 2 site configurations.”
+1. **Completed for website placements:** pass preset dimensions and the current placement context into the picker.
+2. **Partially completed:** show dimensions, file type, named usages, alt readiness, and rights status. Add creation date and explicit orientation labels.
+3. **Partially completed:** rank resolution-compatible images first and warn below the preset minimum. Add aspect-orientation scoring rather than relying only on dimensions.
+4. **Partially completed:** add orientation, used/unused, alt-readiness, and rights-status filters. Add tags and date filtering.
+5. **Partially completed:** text search is now server-backed and retrieves up to the API maximum rather than filtering only the parent preload. Add cursor or page controls for unfiltered browsing beyond 100 assets.
+6. **Completed for currently indexed usages:** show real named placement strings rather than an opaque count.
 7. Distinguish actions clearly: “Select existing,” “Upload new,” and eventually “Replace asset everywhere.”
 8. Preserve keyboard navigation, accessible names, and image-only filtering.
 
@@ -204,7 +204,7 @@ Acceptance gate: every major visual claim has relevant, rights-cleared evidence,
 
 ### P1 — Usage and lifecycle are incomplete outside composition roots
 
-The Media Library correctly protects the three current assets because usage is detected in live/draft site layout and hero documents. That protection does not yet cover URL-backed resources, SEO, branding, or every module. “Archive” is safer than hard delete, but restore, replacement, and controlled purge are absent.
+The Media Library correctly protects the three current assets because usage is detected in live/draft site layout, hero documents, Pages, and Posts. Archived assets now have a tenant-scoped restore API, an audited restore event, and a visible archive/restore workflow in the Media Library. Protection still does not cover URL-backed resources, SEO, branding, or every module; replace-here/everywhere and controlled purge remain absent.
 
 #### How to fix
 
@@ -212,19 +212,19 @@ The Media Library correctly protects the three current assets because usage is d
 2. Update it transactionally or derive it authoritatively at write/publish time.
 3. Block archive when published usage exists unless the editor chooses and previews replacements.
 4. Add “replace this placement” and “replace every usage” as separate workflows.
-5. Add restore for archived media.
+5. **Completed:** add restore for archived media, with tenant permissions and activity history.
 6. Allow permanent purge only for an unused archived asset after retention policy and audit-log checks.
 7. Invalidate manifest/CDN data only after the reference mutation succeeds.
 
 Acceptance gate: archive, restore, replacement, and purge cannot produce a broken public image, and every action has an auditable actor and affected-placement list.
 
-### P1 — Rights and provenance are absent
+### P1 — Rights and provenance now exist, but tenant policy and reporting remain incomplete
 
-The server verifies MIME type, dimensions, size, and checksum, but not whether the tenant may publish the image. A school site particularly needs consent and expiry controls for photographs of students.
+MediaBlock now stores source URL, photographer/credit, copyright owner, rights status, expiry, and private rights notes. Editors can maintain those facts in the Media Library; the picker labels and filters rights state, disables restricted/expired choices, and warns on unknown status. Publish validation rejects restricted or expired assets, and anonymous manifests/resource DTOs stop exposing an asset if its permission later becomes invalid. The remaining gap is policy sophistication: unknown status currently warns rather than blocks, consent references are still unstructured private notes, and there is no rights-expiry dashboard or scheduled notification.
 
 #### How to fix
 
-Add first-class asset fields for:
+The following first-class asset fields are implemented:
 
 - source/original URL;
 - photographer or credit line;
@@ -235,7 +235,7 @@ Add first-class asset fields for:
 - expiry/review date;
 - internal notes not exposed publicly.
 
-Publishing must reject expired/restricted assets and warn on unknown status according to tenant policy. Credits should be renderable when required by the placement.
+Publishing rejects expired/restricted assets and warns on unknown status. Credits are part of the public asset DTO and are renderable by shared hero/editorial placements when no placement caption overrides them. Add tenant-selectable unknown-rights policy, structured consent references, expiry reporting, and notifications before closing this issue.
 
 Acceptance gate: an administrator can answer who supplied an image, whether it may be published, when permission expires, and every public location using it.
 
@@ -257,16 +257,16 @@ Acceptance gate: a 390-pixel viewport does not download a 1600- or 2200-pixel or
 
 ### P2 — Loading states are generic rather than image-aware
 
-The earlier raw waiting text has been removed. The custom hero uses a structural skeleton and `SafeCmsImage` uses a loading layer, which is directionally correct. However, the normal image placeholder has no asset-derived color or blur and a failed image becomes an initial-letter block. That fallback is conspicuous on an image-led page and does not explain whether the failure is transient.
+The earlier raw waiting text has been removed. The custom hero uses a structural skeleton and `SafeCmsImage` uses a loading layer backed by a dominant color calculated from the actual upload. Failed meaningful images preserve the preset geometry, retain their accessible description, show a restrained “Image unavailable” state, and emit an asset-ID-only diagnostic event; decorative failures remain hidden from assistive technology. The browser audit actively delays one canonical request to verify the asset-derived loading color and blocks another to verify the failure state. The remaining weakness is that no compact blur placeholder or responsive derivative exists, and the diagnostic event still needs a production telemetry subscriber.
 
 #### How to fix
 
-1. Include a dominant color or compact blur placeholder in the media DTO.
+1. **Dominant color completed:** ingestion calculates it, the public media DTO carries it, and the shared renderer uses it. A compact blur placeholder remains optional future work.
 2. Reserve exact aspect ratio from derivative metadata before loading.
-3. Use subtle asset-derived placeholders, respecting reduced motion.
-4. Give meaningful images a designed failure state that preserves layout and optionally reports the issue; decorative images may disappear cleanly.
-5. Track decode/load failures with asset and placement IDs, not raw URLs.
-6. Test slow network, offline response, 404, wrong MIME type, and archived-asset races.
+3. **Completed:** use asset-derived loading colors and disable shimmer animation under reduced motion.
+4. **Completed for shared consumer images:** meaningful failures preserve layout and accessible meaning; decorative failures are semantically hidden.
+5. **Partially completed:** failures emit an asset-ID-only event instead of a raw URL. Add placement IDs and connect the event to production telemetry.
+6. **Partially completed:** the browser audit verifies delayed, aborted, HTTP 404, and wrong-MIME responses. Add the archived-asset race case.
 
 Acceptance gate: no page flashes raw waiting copy or collapses during loading, and a failed asset is diagnosable without exposing technical details to visitors.
 
@@ -314,10 +314,10 @@ Tasks:
 
 1. Separate asset management from page placement editing while retaining cross-links.
 2. Group placement overview by page and public order.
-3. Add preset-aware selection, suitability warnings, page names, and actual usage locations.
-4. Add desktop/mobile crop previews and focal-point controls against the contract from Stream D.
+3. **Completed for composition placements:** add preset-aware selection, suitability warnings, page names, and actual usage locations. Resource migrations remain separate Stream C work.
+4. **Completed for composition placements:** add desktop/mobile crop previews and focal-point controls against the contract from Stream D.
 5. Replace fixed preload behavior with paginated search/filtering.
-6. Design restore and replace-here/everywhere flows against lifecycle APIs from Stream C.
+6. **Restore completed:** design replace-here/everywhere flows against the remaining lifecycle APIs from Stream C.
 7. Add keyboard and screen-reader interaction tests for picker, crop control, and publish states.
 
 Done when: a junior editor can find a page image, understand its role, select a suitable asset, preview the real crops, save a draft, and publish without opening developer tools or interpreting storage URLs.
@@ -331,7 +331,7 @@ Tasks:
 
 1. Produce and commit the full image-field migration inventory.
 2. Define canonical single and ordered-list media-reference schemas.
-3. **Posts/pages completed:** migrate SEO/branding next, then concrete module resources and galleries.
+3. **Pages, Posts, Gallery Items, Services, and Product primary images completed:** migrate SEO/branding next, then the remaining concrete module resources and multi-image galleries.
 4. Make `media`/`media_list` contracts return identities and placement metadata rather than copied URLs.
 5. Expand draft/published usage and deletion guards to every owner.
 6. Add rights/provenance and audit history.
@@ -350,7 +350,7 @@ Tasks:
 1. Define the versioned media DTO and placement-preset interface with Stream C.
 2. Route standard heroes, custom heroes, section images, cards, feature pages, products, galleries, logos, and SEO metadata through the same resolution rules.
 3. Remove raw-field image guessing after each backend migration lands.
-4. Apply focal points and preset aspect ratios consistently.
+4. **Completed for layout and declared hero placements:** apply focal points and preset aspect ratios consistently. Extend this to migrated resource images before closing the stream.
 5. Consume responsive variants and asset-derived placeholders.
 6. Preserve iframe isolation for custom heroes while exposing only declared media slots.
 7. Add unit tests for legacy/canonical resolution during migration and browser tests for crop, loading, failures, and transfer-size budgets.

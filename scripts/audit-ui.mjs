@@ -13,10 +13,10 @@ const viewports = [
   { width: 1440, height: 1000 },
 ];
 const sites = [
-  { name: "school-home", url: "http://everest-valley-local.demo.localhost:3000/", presentation: "institutional", forbidSampleContent: true, expectsCustomHero: true, expectedMediaImages: 3, expectsHeroMedia: true },
-  { name: "school-about", url: "http://everest-valley-local.demo.localhost:3000/about", presentation: "institutional", forbidSampleContent: true, expectedMediaImages: 1 },
+  { name: "school-home", url: "http://everest-valley-local.demo.localhost:3000/", presentation: "institutional", forbidSampleContent: true, expectsCustomHero: true, expectedMediaImages: 3, expectsHeroMedia: true, expectedPresetImages: { "editorial-wide": 2 } },
+  { name: "school-about", url: "http://everest-valley-local.demo.localhost:3000/about", presentation: "institutional", forbidSampleContent: true, expectedMediaImages: 1, expectedPresetImages: { "editorial-wide": 1 } },
   { name: "school-admissions", url: "http://everest-valley-local.demo.localhost:3000/admissions", presentation: "institutional", forbidSampleContent: true },
-  { name: "school-student-life", url: "http://everest-valley-local.demo.localhost:3000/student-life", presentation: "institutional", forbidSampleContent: true, expectedMediaImages: 1 },
+  { name: "school-student-life", url: "http://everest-valley-local.demo.localhost:3000/student-life", presentation: "institutional", forbidSampleContent: true, expectedMediaImages: 1, expectedPresetImages: { "editorial-wide": 1 } },
   { name: "school-news", url: "http://everest-valley-local.demo.localhost:3000/news", presentation: "institutional", forbidSampleContent: true, expectedMediaImages: 3 },
   { name: "school-news-detail", url: "http://everest-valley-local.demo.localhost:3000/news/design-lab-opens-its-doors", presentation: "institutional", forbidSampleContent: true, expectedMediaImages: 1 },
   { name: "school-contact", url: "http://everest-valley-local.demo.localhost:3000/contact", presentation: "institutional", forbidSampleContent: true },
@@ -52,6 +52,13 @@ try {
           const imageCount = (await Promise.all(page.frames().map((frame) => frame.locator("img").count()))).reduce((total, count) => total + count, 0);
           if (imageCount >= site.expectedMediaImages) break;
           await page.waitForTimeout(100);
+        }
+      }
+      for (const [preset, expectedCount] of Object.entries(site.expectedPresetImages ?? {})) {
+        const presetImages = page.locator(`.media-preset-${preset} img`);
+        assert.equal(await presetImages.count(), expectedCount, `${site.name} rendered the wrong number of ${preset} placements at ${viewport.width}px`);
+        for (const image of await presetImages.all()) {
+          assert.match(await image.evaluate((element) => getComputedStyle(element).objectPosition), /^\d+(?:\.\d+)?% \d+(?:\.\d+)?%$/, `${site.name} did not apply a normalized focal point at ${viewport.width}px`);
         }
       }
       for (const currentFrame of page.frames()) {
@@ -155,9 +162,59 @@ try {
     }
     await context.close();
   }
+
+  const failureContext = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  await failureContext.addInitScript(() => {
+    window.__mediaErrors = [];
+    window.addEventListener("bilzing:media-error", (event) => window.__mediaErrors.push(event.detail));
+  });
+  await failureContext.route("**/media/**", (route) => route.abort("failed"));
+  const failurePage = await failureContext.newPage();
+  const failureResponse = await failurePage.goto("http://everest-valley-local.demo.localhost:3000/about", { waitUntil: "networkidle", timeout: 20_000 });
+  assert.ok(failureResponse?.ok(), `image failure scenario returned ${failureResponse?.status() ?? "no response"}`);
+  const failure = failurePage.locator('[data-image-state="error"]');
+  await failure.waitFor({ state: "visible" });
+  assert.equal((await failure.innerText()).trim(), "Image unavailable", "failed media exposed an unclear visitor message");
+  assert.ok(await failure.getAttribute("aria-label"), "meaningful failed media lost its accessible description");
+  assert.match(await failure.getAttribute("data-media-id"), /^[0-9a-f-]{36}$/i, "failed media was not traceable to an asset ID");
+  const failureTelemetry = await failurePage.evaluate(() => window.__mediaErrors);
+  assert.equal(failureTelemetry.length, 1, "failed media did not emit exactly one diagnostic event");
+  assert.match(failureTelemetry[0].assetId, /^[0-9a-f-]{36}$/i, "failure telemetry did not use an asset identity");
+  assert.deepEqual(Object.keys(failureTelemetry[0]), ["assetId"], "failure telemetry leaked delivery details");
+  assert.equal(await failurePage.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false, "failed media caused horizontal overflow");
+  await failureContext.close();
+
+  for (const scenario of [
+    { name: "HTTP 404", response: { status: 404, contentType: "text/plain", body: "missing" } },
+    { name: "wrong MIME type", response: { status: 200, contentType: "text/plain", body: "not an image" } },
+  ]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await context.route("**/media/**", (route) => route.fulfill(scenario.response));
+    const page = await context.newPage();
+    const response = await page.goto("http://everest-valley-local.demo.localhost:3000/about", { waitUntil: "networkidle", timeout: 20_000 });
+    assert.ok(response?.ok(), `${scenario.name} page shell returned ${response?.status() ?? "no response"}`);
+    const errorState = page.locator('[data-image-state="error"]');
+    await errorState.waitFor({ state: "visible" });
+    assert.equal((await errorState.innerText()).trim(), "Image unavailable", `${scenario.name} did not reach the designed media failure state`);
+    await context.close();
+  }
+
+  const slowContext = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  await slowContext.route("**/media/**", async (route) => {
+    const response = await route.fetch();
+    await new Promise((resolve) => setTimeout(resolve, 750));
+    await route.fulfill({ response });
+  });
+  const slowPage = await slowContext.newPage();
+  await slowPage.goto("http://everest-valley-local.demo.localhost:3000/about", { waitUntil: "domcontentloaded", timeout: 20_000 });
+  const loadingLayer = slowPage.locator(".cms-image-loading").first();
+  await loadingLayer.waitFor({ state: "attached" });
+  assert.match(await loadingLayer.evaluate((element) => element.style.getPropertyValue("--media-placeholder-color")), /^#[0-9a-f]{6}$/i, "slow media did not use an asset-derived placeholder color");
+  await slowPage.locator('[data-image-state="loaded"]').waitFor({ state: "visible", timeout: 10_000 });
+  await slowContext.close();
 } finally {
   await browser.close();
 }
 
 console.table(results);
-console.log(`UI audit passed: ${results.length} tenant/viewport combinations, decoded canonical media, reduced motion, no overflow, one main H1, and no serious WCAG violations.`);
+console.log(`UI audit passed: ${results.length} tenant/viewport combinations, decoded canonical media, preset/focal contracts, designed media failure handling, reduced motion, no overflow, one main H1, and no serious WCAG violations.`);

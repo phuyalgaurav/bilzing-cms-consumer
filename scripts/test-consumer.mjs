@@ -70,7 +70,7 @@ assert.doesNotMatch(compiledHeroDocument, /EDITOR_ONLY_SOURCE/);
 assert.match(compiledHeroDocument, /bilzing\.media\.get/);
 const media = load("src/lib/media.ts");
 const mediaManifest = {
-  media: { "asset-1": { id: "asset-1", url: "https://cdn.example/school.webp", kind: "image", mime_type: "image/webp", title: "School", alt: "Default school description" } },
+  media: { "asset-1": { id: "asset-1", url: "https://cdn.example/school.webp", kind: "image", mime_type: "image/webp", dominant_color: "#345678", title: "School", alt: "Default school description" } },
   media_presets: { editorial_wide: { key: "editorial_wide", label: "Wide editorial image", role: "Evidence", aspect_ratio: "3 / 2", min_width: 1200, min_height: 800, sizes: "(max-width: 900px) 100vw, 1200px", fit: "cover", priority: false } },
 };
 assert.equal(media.resolveMedia(mediaManifest, { media_id: "asset-1" }).src, "https://cdn.example/school.webp");
@@ -78,9 +78,17 @@ assert.equal(media.resolveMedia(mediaManifest, { media_id: "asset-1", alt: "Cont
 assert.equal(media.resolveMedia(mediaManifest, { media_id: "asset-1", decorative: true }).alt, "");
 const presetMedia = media.resolveMedia(mediaManifest, { media_id: "asset-1", preset: "editorial_wide" });
 assert.equal(presetMedia.preset?.aspect_ratio, "3 / 2");
-assert.deepEqual(media.mediaPresentation(presetMedia, "100vw"), { className: "media-preset-editorial-wide", fit: "cover", priority: false, sizes: "(max-width: 900px) 100vw, 1200px" });
+assert.equal(presetMedia.dominantColor, "#345678");
+assert.equal(
+  JSON.stringify(media.mediaPresentation(presetMedia, "100vw")),
+  JSON.stringify({ className: "media-preset-editorial-wide", fit: "cover", priority: false, sizes: "(max-width: 900px) 100vw, 1200px", objectPosition: "50% 50%" }),
+);
+const focusedMedia = media.resolveMedia(mediaManifest, { media_id: "asset-1", preset: "editorial_wide", caption: "Science lab", focal_point: { x: 0.25, y: 0.7 } });
+assert.equal(focusedMedia.caption, "Science lab");
+assert.equal(media.mediaPresentation(focusedMedia, "100vw").objectPosition, "25% 70%");
 const embeddedFeatured = { id: "post-image", url: "https://cdn.example/news.webp", kind: "image", mime_type: "image/webp", title: "News", alt: "Students sharing project work" };
 assert.equal(media.resolveMedia({ media: {} }, { featured_media_id: "post-image", featured_media: embeddedFeatured }).src, "https://cdn.example/news.webp");
+assert.equal(media.resolveMedia({ media: {} }, { media_id: "post-image", media: embeddedFeatured }).src, "https://cdn.example/news.webp");
 assert.equal(media.resolveMedia({ media: {} }, { featured_media_id: "post-image", featured_media: embeddedFeatured }).alt, "Students sharing project work");
 assert.equal(media.resolveMedia({ media: {} }, { featured_media_id: "different", featured_media: embeddedFeatured }).src, "");
 assert.equal(media.resolveMedia({ media: {} }, { src: "/legacy.webp" }).src, "/legacy.webp");

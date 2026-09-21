@@ -6,5 +6,5 @@ export default defineConfig([
   // Tenant media may come from customer-configured HTTPS hosts that cannot be
   // enumerated in next/image remotePatterns at build time.
   { rules: { "@next/next/no-img-element": "off" } },
-  globalIgnores([".next/**", ".next-mock/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", ".next-build/**", ".next-mock/**", "next-env.d.ts"]),
 ]);

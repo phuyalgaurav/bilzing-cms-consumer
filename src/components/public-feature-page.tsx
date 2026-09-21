@@ -12,7 +12,7 @@ import { mediaPresentation, resolveMedia } from "@/lib/media";
 type PublicRecord = Record<string, unknown>;
 type SelectOption = { value: string; label: string; payload?: unknown };
 
-const hiddenKeys = new Set(["id", "slug", "title", "name", "description", "excerpt", "body", "content", "image", "image_url", "cover_image", "featured_image", "featured_media", "featured_media_id", "thumbnail", "photo", "url", "src", "alt_text", "status", "visibility", "published_at", "created_at", "updated_at", "sort_order", "operational_status"]);
+const hiddenKeys = new Set(["id", "slug", "title", "name", "description", "excerpt", "body", "content", "image", "image_url", "cover_image", "media", "media_id", "featured_image", "featured_media", "featured_media_id", "thumbnail", "photo", "url", "src", "alt_text", "status", "visibility", "published_at", "created_at", "updated_at", "sort_order", "operational_status"]);
 const pricedResources = new Set(["products", "menu-items", "plans", "rooms", "properties"]);
 
 function text(value: unknown) { return typeof value === "string" ? value : ""; }
@@ -57,7 +57,7 @@ function FeatureImage({ manifest, record, sizes = "(max-width: 760px) 100vw, 33v
   const media = resolveMedia(manifest, record, title(record));
   if (!media.src) return null;
   const presentation = mediaPresentation(media, sizes);
-  return <SafeCmsImage src={media.src} alt={media.alt} sizes={presentation.sizes} priority={priority || presentation.priority} className={`feature-image ${presentation.className}`.trim()} placeholderClassName={`feature-image-placeholder ${presentation.className}`.trim()} placeholder={title(record).slice(0, 1)} />;
+  return <SafeCmsImage src={media.src} alt={media.alt} sizes={presentation.sizes} priority={priority || presentation.priority} objectPosition={presentation.objectPosition} mediaId={media.assetId} placeholderColor={media.dominantColor} className={`feature-image ${presentation.className}`.trim()} placeholderClassName={`feature-image-placeholder ${presentation.className}`.trim()} />;
 }
 
 function Facts({ record, limit, includePricing = true }: { record: PublicRecord; limit?: number; includePricing?: boolean }) {
