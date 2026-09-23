@@ -59,6 +59,8 @@ assert.doesNotMatch(css, /\[data-theme=["']?dark/);
 const loadingSource = readFileSync("src/app/loading.tsx", "utf8");
 assert.match(loadingSource, /SiteSkeleton/);
 assert.doesNotMatch(loadingSource, /please wait/i);
+const pageRendererSource = readFileSync("src/components/site-page-renderers.tsx", "utf8");
+assert.match(pageRendererSource, /manifest\.modules\.some\(\(module\) => module\.key === "analytics"\)/);
 const heroSandbox = load("src/lib/hero-sandbox.ts");
 const brokenHeroDocument = heroSandbox.buildHeroDocument("const broken = <");
 assert.match(brokenHeroDocument, /bilzing\.hero\.error/);

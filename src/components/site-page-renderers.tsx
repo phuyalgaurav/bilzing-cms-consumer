@@ -87,7 +87,7 @@ function SiteFrame({ manifest, path, purpose, pageTitle, schemas, preview, foote
   const isLawFirm = manifest.experience?.id === "law_firm";
   const isSchool = manifest.experience?.id === "school";
   return <div id="top" className={themeClass(manifest, purpose)} style={themeStyles(manifest)}>
-    {!manifest.preview ? <Analytics pageTitle={pageTitle} /> : null}<JsonLd records={schemas} />
+    {!manifest.preview && manifest.modules.some((module) => module.key === "analytics") ? <Analytics pageTitle={pageTitle} /> : null}<JsonLd records={schemas} />
     {preview || manifest.preview ? <div className="preview-bar">Preview mode · unpublished changes are visible · {/* A full navigation lets the route handler clear the preview cookie before redirecting. */}<a href="/api/preview/exit" /* eslint-disable-line @next/next/no-html-link-for-pages */>Exit preview</a></div> : null}
     {isSchool ? <SchoolHeader manifest={manifest} path={path} footer={footer} /> : isLawFirm ? <LawHeader manifest={manifest} path={path} footer={footer} /> : <SiteHeader manifest={manifest} path={path} />}
     {children}
