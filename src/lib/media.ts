@@ -42,9 +42,9 @@ export function resolveMedia(
   source: MediaSource,
   fallbackAlt = "",
 ): ResolvedMedia {
-  const mediaId = text(source.media_id) || text(source.featured_media_id);
+  const mediaId = text(source.media_id) || text(source.featured_media_id) || text(source.photo_media_id);
   const preset = manifest.media_presets?.[text(source.preset)];
-  const embedded = embeddedAsset(source.media) ?? embeddedAsset(source.featured_media);
+  const embedded = embeddedAsset(source.media) ?? embeddedAsset(source.featured_media) ?? embeddedAsset(source.photo_media);
   const focal = source.focal_point && typeof source.focal_point === "object" ? source.focal_point as Record<string, unknown> : {};
   const focalPoint = {
     x: typeof focal.x === "number" && focal.x >= 0 && focal.x <= 1 ? focal.x : 0.5,

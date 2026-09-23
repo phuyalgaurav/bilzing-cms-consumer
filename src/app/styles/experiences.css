@@ -24,7 +24,88 @@
 .collection-products .card-kicker strong, .collection-menu-items .card-kicker strong { color: color-mix(in srgb, var(--primary-color) 48%, var(--text-color)); }
 .collection-gallery-items .media-wrap, .collection-gallery-items .media-placeholder { aspect-ratio: 4 / 5; }
 .collection-gallery-items .card-copy { min-height: 130px; }
+.feature-team-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3vw, 42px); }
+.feature-team-list > article { min-width: 0; border-top: 1px solid color-mix(in srgb, var(--text-color) 24%, transparent); }
+.feature-team-list .feature-image, .feature-team-list .feature-image-placeholder { aspect-ratio: 4 / 5; margin-top: 16px; }
+.feature-team-copy { padding: 18px 0 26px; }
+.feature-team-copy h2 { margin: 4px 0 10px; font-size: clamp(1.45rem, 2.4vw, 2.35rem); }
+.feature-team-copy > p:not(.item-index) { color: var(--muted-text-color); }
+.law-team-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(30px, 6vw, 100px); }
+.law-team-list .feature-team-copy h2 { font-family: var(--heading-font-family), Georgia, serif; font-weight: 500; letter-spacing: -.045em; }
+.site-experience-law_firm .feature-grid-services { grid-template-columns: 1fr; gap: 0; }
+.site-experience-law_firm .feature-grid-services .feature-card { display: grid; grid-template-columns: minmax(0, .28fr) minmax(0, 1fr); gap: clamp(18px, 4vw, 72px); align-items: start; border-top: 1px solid color-mix(in srgb, var(--text-color) 24%, transparent); border-radius: 0; background: transparent; box-shadow: none; }
+.site-experience-law_firm .feature-grid-services .feature-image, .site-experience-law_firm .feature-grid-services .feature-image-placeholder { aspect-ratio: 4 / 3; margin-top: 22px; }
+.site-experience-law_firm .feature-grid-services .feature-card-copy { padding: 26px 0 34px; }
+.site-experience-law_firm .feature-grid-services .feature-card-copy h2 { max-width: 18ch; font-family: var(--heading-font-family), Georgia, serif; font-size: clamp(1.8rem, 3.6vw, 3.8rem); font-weight: 500; letter-spacing: -.055em; }
+.site-experience-law_firm .feature-grid-services .feature-card-copy > p { max-width: 58ch; color: var(--muted-text-color); }
+.site-experience-law_firm .collection-posts .editorial-grid { grid-template-columns: 1fr; gap: 0; max-width: 980px; margin-inline: auto; }
+.site-experience-law_firm .collection-posts .editorial-card { display: grid; grid-template-columns: minmax(0, .42fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: start; border: 0; border-top: 1px solid color-mix(in srgb, var(--text-color) 24%, transparent); border-radius: 0; background: transparent; box-shadow: none; }
+.site-experience-law_firm .collection-posts .media-wrap, .site-experience-law_firm .collection-posts .media-placeholder { aspect-ratio: 16 / 10; margin-top: 24px; border-radius: 0; }
+.site-experience-law_firm .collection-posts .card-copy { padding: 24px 0 34px; }
+.site-experience-law_firm .collection-posts .card-copy h3 { max-width: 18ch; font-family: var(--heading-font-family), Georgia, serif; font-size: clamp(1.8rem, 3vw, 3.4rem); font-weight: 500; letter-spacing: -.055em; }
+.site-experience-law_firm .feature-detail-body { max-width: 68ch; font-size: 1.08rem; line-height: 1.8; }
+.site-experience-law_firm .form-section { max-width: 980px; margin-inline: auto; border-top: 3px solid var(--primary-color); border-radius: 0; background: transparent; box-shadow: none; }
+.site-experience-law_firm .form-section h2 { max-width: 16ch; font-family: var(--heading-font-family), Georgia, serif; font-size: clamp(2rem, 4vw, 4.4rem); font-weight: 500; letter-spacing: -.06em; }
+.site-experience-law_firm .form-section input, .site-experience-law_firm .form-section textarea, .site-experience-law_firm .form-section select { border-radius: 0; border-width: 0 0 1px; background: transparent; }
+.site-experience-clinic .form-section, .site-experience-dentist .form-section { border: 1px solid color-mix(in srgb, var(--text-color) 16%, transparent); border-top: 4px solid var(--primary-color); border-radius: var(--panel-radius); background: var(--surface-color); box-shadow: none; }
+.site-experience-clinic .form-section h2, .site-experience-dentist .form-section h2 { max-width: 24ch; font-size: clamp(1.8rem, 3.6vw, 3.4rem); letter-spacing: -.05em; }
+.site-experience-hotel .form-section { border-radius: 0; background: var(--secondary-color); color: #fff; box-shadow: none; }
+.site-experience-hotel .form-section :is(h2, label, legend) { color: #fff; }
+.site-experience-hotel .form-section :is(input, textarea, select) { border-color: rgb(255 255 255 / 34%); background: transparent; color: #fff; border-radius: 0; }
+.site-experience-restaurant .form-section, .site-experience-retail .form-section { border-top: 3px solid var(--accent-color); border-radius: 0; box-shadow: none; }
+.site-experience-services .form-section, .site-experience-real_estate .form-section { border-left: 4px solid var(--primary-color); border-radius: 0; box-shadow: none; }
+.site-experience-clinic .feature-grid-services, .site-experience-dentist .feature-grid-services { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: color-mix(in srgb, var(--text-color) 16%, transparent); }
+.site-experience-clinic .feature-grid-services .feature-card, .site-experience-dentist .feature-grid-services .feature-card { border: 0; border-radius: 0; background: var(--surface-color); box-shadow: none; }
+.site-experience-clinic .feature-grid-services .feature-card-copy, .site-experience-dentist .feature-grid-services .feature-card-copy { min-height: 230px; padding: clamp(20px, 3vw, 34px); }
+.site-experience-clinic .feature-grid-services .feature-card-copy h2, .site-experience-dentist .feature-grid-services .feature-card-copy h2 { margin-top: 10px; font-size: clamp(1.35rem, 2.5vw, 2.2rem); letter-spacing: -.045em; }
+.site-experience-clinic .feature-grid-services .feature-image, .site-experience-clinic .feature-grid-services .feature-image-placeholder, .site-experience-dentist .feature-grid-services .feature-image, .site-experience-dentist .feature-grid-services .feature-image-placeholder { aspect-ratio: 16 / 10; border-radius: 0; }
+.site-experience-clinic .feature-grid-services .record-meta, .site-experience-dentist .feature-grid-services .record-meta { color: var(--primary-color); }
+.site-experience-hotel .feature-grid-rooms, .site-experience-hotel .feature-grid-room-types { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 64px); }
+.site-experience-hotel .feature-grid-rooms .feature-card, .site-experience-hotel .feature-grid-room-types .feature-card { border-radius: 0; background: transparent; box-shadow: none; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 24%, transparent); }
+.site-experience-hotel .feature-grid-rooms .feature-card-copy, .site-experience-hotel .feature-grid-room-types .feature-card-copy { padding-inline: 0; }
+.site-experience-hotel .feature-grid-rooms .feature-card-copy h2, .site-experience-hotel .feature-grid-room-types .feature-card-copy h2 { font-family: var(--heading-font-family), Georgia, serif; font-size: clamp(1.8rem, 3.2vw, 3.4rem); font-weight: 500; }
+.site-experience-restaurant .feature-grid-menu-items, .site-experience-restaurant .menu-list { max-width: 980px; margin-inline: auto; }
+.site-experience-restaurant .feature-grid-menu-items { grid-template-columns: 1fr; gap: 0; }
+.site-experience-restaurant .feature-grid-menu-items .feature-card { display: grid; grid-template-columns: minmax(0, .34fr) minmax(0, 1fr); border-top: 1px solid color-mix(in srgb, var(--text-color) 22%, transparent); border-radius: 0; background: transparent; box-shadow: none; }
+.site-experience-restaurant .feature-grid-menu-items .feature-card-copy { padding: 24px 0 30px; }
+.site-experience-restaurant .feature-grid-menu-items .feature-card-copy h2 { font-size: clamp(1.45rem, 2.4vw, 2.4rem); }
+.site-experience-retail .feature-grid-products { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: color-mix(in srgb, var(--text-color) 16%, transparent); }
+.site-experience-retail .feature-grid-products .feature-card { border: 0; border-radius: 0; background: var(--surface-color); box-shadow: none; }
+.site-experience-retail .feature-grid-products .feature-card-copy { min-height: 190px; padding: 18px; }
+.site-experience-retail .feature-grid-products .feature-card-copy h2 { font-size: clamp(1.1rem, 1.8vw, 1.65rem); }
+.site-experience-services .feature-grid-services { grid-template-columns: 1fr; gap: 0; }
+.site-experience-services .feature-grid-services .feature-card { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; align-items: start; gap: 24px; border-top: 1px solid color-mix(in srgb, var(--text-color) 24%, transparent); border-radius: 0; background: transparent; box-shadow: none; }
+.site-experience-services .feature-grid-services .feature-image, .site-experience-services .feature-grid-services .feature-image-placeholder { aspect-ratio: 1; margin-top: 20px; border-radius: 50%; }
+.site-experience-services .feature-grid-services .feature-card-copy { padding: 24px 0 30px; }
+.site-experience-real_estate .feature-grid-properties { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 3vw, 46px); }
+.site-experience-real_estate .feature-grid-properties .feature-card { border-radius: 0; background: transparent; box-shadow: none; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 24%, transparent); }
+.site-experience-real_estate .feature-grid-properties .feature-card-copy { padding-inline: 0; }
+.site-experience-portfolio .feature-grid-projects { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0; }
+.site-experience-portfolio .feature-grid-projects .feature-card { grid-column: span 5; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.site-experience-portfolio .feature-grid-projects .feature-card:nth-child(3n + 2) { grid-column: span 7; margin-top: clamp(28px, 8vw, 120px); }
+.site-experience-portfolio .feature-grid-projects .feature-card:nth-child(3n) { grid-column: 3 / span 6; margin-top: clamp(18px, 5vw, 80px); }
+.site-experience-portfolio .feature-grid-projects .feature-card-copy { padding: 16px 0 34px; }
+.site-experience-portfolio .feature-grid-projects .feature-card-copy h2 { font-family: var(--heading-font-family), Georgia, serif; font-size: clamp(1.8rem, 3.8vw, 4.2rem); font-weight: 500; letter-spacing: -.065em; }
+.site-experience-general_business .feature-grid-services, .site-experience-general_business .feature-grid-products { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: color-mix(in srgb, var(--text-color) 18%, transparent); }
+.site-experience-general_business .feature-grid-services .feature-card, .site-experience-general_business .feature-grid-products .feature-card { border: 0; border-radius: 0; background: var(--surface-color); box-shadow: none; }
+.site-experience-general_business .feature-grid-services .feature-card-copy, .site-experience-general_business .feature-grid-products .feature-card-copy { min-height: 220px; padding: 24px; }
+.site-experience-general_business .feature-grid-services .feature-card-copy h2, .site-experience-general_business .feature-grid-products .feature-card-copy h2 { font-size: clamp(1.3rem, 2.3vw, 2.1rem); }
 @media (max-width: 640px) {
+  .feature-team-list, .law-team-list { grid-template-columns: 1fr; }
+  .site-experience-law_firm .feature-grid-services .feature-card { grid-template-columns: 1fr; gap: 0; }
+  .site-experience-law_firm .feature-grid-services .feature-image, .site-experience-law_firm .feature-grid-services .feature-image-placeholder { margin-top: 16px; }
+  .site-experience-law_firm .collection-posts .editorial-card { grid-template-columns: 1fr; gap: 0; }
+  .site-experience-clinic .feature-grid-services, .site-experience-dentist .feature-grid-services { grid-template-columns: 1fr; }
+  .site-experience-hotel .feature-grid-rooms, .site-experience-hotel .feature-grid-room-types { grid-template-columns: 1fr; }
+  .site-experience-restaurant .feature-grid-menu-items .feature-card { grid-template-columns: 1fr; }
+  .site-experience-retail .feature-grid-products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-experience-services .feature-grid-services .feature-card { grid-template-columns: 56px minmax(0, 1fr); gap: 14px; }
+  .site-experience-services .feature-grid-services .feature-card-copy { grid-column: 2; }
+  .site-experience-services .feature-grid-services .feature-detail-link { grid-column: 2; }
+  .site-experience-real_estate .feature-grid-properties { grid-template-columns: 1fr; }
+  .site-experience-portfolio .feature-grid-projects { grid-template-columns: 1fr; }
+  .site-experience-portfolio .feature-grid-projects .feature-card, .site-experience-portfolio .feature-grid-projects .feature-card:nth-child(3n), .site-experience-portfolio .feature-grid-projects .feature-card:nth-child(3n + 2) { grid-column: auto; margin-top: 0; }
+  .site-experience-general_business .feature-grid-services, .site-experience-general_business .feature-grid-products { grid-template-columns: 1fr; }
   .team-section .editorial-grid { width: min(100%, 360px); }
   .team-section .editorial-card .media-wrap, .team-section .editorial-card .media-placeholder { aspect-ratio: 1 / 1; }
   .team-section .card-copy { min-height: 0; padding: 14px 14px 20px; }

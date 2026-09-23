@@ -7,6 +7,11 @@ import { SiteBrand, SiteHeader } from "@/components/site-header";
 import type { Manifest, ManifestPage } from "@/lib/manifest";
 import type { PagePurpose } from "@/lib/page-purpose";
 import { sampleContentEnabled } from "@/lib/sample-content";
+import { experienceId } from "@/lib/experiences";
+import { experienceContract } from "@/experiences/registry";
+import { LawHeader, LawFooter } from "@/experiences/law_firm/shell";
+import { SchoolFooter, SchoolHeader } from "@/experiences/school/shell";
+import { schoolAuthoredExcerpt } from "@/experiences/school/page-kind";
 
 type FooterLink = { label?: string; href?: string };
 export type FooterViewModel = {
@@ -57,7 +62,9 @@ function themeClass(manifest: Manifest, purpose: PagePurpose) {
   const navigationStyle = ["solid", "glass"].includes(theme.navigation_style) ? theme.navigation_style : "glass";
   const shadowStyle = ["none", "soft", "strong"].includes(theme.shadow_style) ? theme.shadow_style : "soft";
   const presentationStyle = ["institutional", "catalog", "services", "hospitality", "community"].includes(theme.presentation_style) ? theme.presentation_style : "institutional";
-  return `site site-card-${cardStyle} site-navigation-${navigationStyle} site-shadow-${shadowStyle} site-presentation-${presentationStyle} page-purpose-${purpose}`;
+  const safeExperience = experienceId(manifest.experience?.id);
+  const contract = experienceContract(safeExperience);
+  return `site ${contract.shellClass} site-card-${cardStyle} site-navigation-${navigationStyle} site-shadow-${shadowStyle} site-presentation-${presentationStyle} page-purpose-${purpose}`;
 }
 
 function SiteFooter({ manifest, model }: { manifest: Manifest; model: FooterViewModel }) {
@@ -77,31 +84,37 @@ function SiteFooter({ manifest, model }: { manifest: Manifest; model: FooterView
 }
 
 function SiteFrame({ manifest, path, purpose, pageTitle, schemas, preview, footer, children }: { manifest: Manifest; path: string; purpose: PagePurpose; pageTitle: string; schemas: Array<Record<string, unknown>>; preview?: string; footer: FooterViewModel; children: React.ReactNode }) {
+  const isLawFirm = manifest.experience?.id === "law_firm";
+  const isSchool = manifest.experience?.id === "school";
   return <div id="top" className={themeClass(manifest, purpose)} style={themeStyles(manifest)}>
-    <Analytics pageTitle={pageTitle} /><JsonLd records={schemas} />
-    {preview ? <div className="preview-bar">Preview mode · unpublished changes are visible</div> : null}
-    <SiteHeader manifest={manifest} path={path} />
+    {!manifest.preview ? <Analytics pageTitle={pageTitle} /> : null}<JsonLd records={schemas} />
+    {preview || manifest.preview ? <div className="preview-bar">Preview mode · unpublished changes are visible · {/* A full navigation lets the route handler clear the preview cookie before redirecting. */}<a href="/api/preview/exit" /* eslint-disable-line @next/next/no-html-link-for-pages */>Exit preview</a></div> : null}
+    {isSchool ? <SchoolHeader manifest={manifest} path={path} footer={footer} /> : isLawFirm ? <LawHeader manifest={manifest} path={path} footer={footer} /> : <SiteHeader manifest={manifest} path={path} />}
     {children}
-    <SiteFooter manifest={manifest} model={footer} />
+    {isSchool ? <SchoolFooter manifest={manifest} model={footer} /> : isLawFirm ? <LawFooter manifest={manifest} model={footer} /> : <SiteFooter manifest={manifest} model={footer} />}
   </div>;
 }
 
 export function FeaturePageRenderer({ manifest, path, purpose, pageTitle, breadcrumbTitle, schemas, preview, footer, content }: { manifest: Manifest; path: string; purpose: PagePurpose; pageTitle: string; breadcrumbTitle: string; schemas: Array<Record<string, unknown>>; preview?: string; footer: FooterViewModel; content: React.ReactNode }) {
   return <SiteFrame manifest={manifest} path={path} purpose={purpose} pageTitle={pageTitle} schemas={schemas} preview={preview} footer={footer}>
-    <main id="main-content" tabIndex={-1} className="content"><Breadcrumbs manifest={manifest} path={path} title={breadcrumbTitle} />{content}<PageJourney manifest={manifest} path={path} /></main>
+    <main id="main-content" tabIndex={-1} className="content"><Breadcrumbs manifest={manifest} path={path} title={breadcrumbTitle} />{content}{manifest.experience?.id === "school" ? null : <PageJourney manifest={manifest} path={path} />}</main>
   </SiteFrame>;
 }
 
-export function ContentPageRenderer({ manifest, path, purpose, page, schemas, preview, footer, featureContent }: { manifest: Manifest; path: string; purpose: PagePurpose; page: ManifestPage; schemas: Array<Record<string, unknown>>; preview?: string; footer: FooterViewModel; featureContent?: React.ReactNode }) {
+export function ContentPageRenderer({ manifest, path, purpose, page, schemas, preview, footer, featureContent, experienceHome, contentClassName }: { manifest: Manifest; path: string; purpose: PagePurpose; page: ManifestPage; schemas: Array<Record<string, unknown>>; preview?: string; footer: FooterViewModel; featureContent?: React.ReactNode; experienceHome?: React.ReactNode; contentClassName?: string }) {
   const startsWithHero = page.sections[0]?.type === "hero" || page.sections[0]?.type === "custom_hero";
   const pageTitle = page.seo.title ?? page.title ?? manifest.seo.title ?? manifest.site.name;
+  const pageExcerpt = contentClassName?.startsWith("school-")
+    ? schoolAuthoredExcerpt(page.excerpt, page.sections)
+    : page.excerpt;
   return <SiteFrame manifest={manifest} path={path} purpose={purpose} pageTitle={pageTitle} schemas={schemas} preview={preview} footer={footer}>
-    <main id="main-content" tabIndex={-1} className="content">
+    <main id="main-content" tabIndex={-1} className={`content ${contentClassName ?? ""}`.trim()}>
       <Breadcrumbs manifest={manifest} path={path} title={page.title} />
-      {!startsWithHero ? <section className="page-intro"><h1>{page.title}</h1>{page.excerpt ? <p>{page.excerpt}</p> : null}</section> : null}
-      {page.sections.map((section, index) => <div key={section.id}><SectionRegistry manifest={manifest} section={section} />{path === "/" && sampleContentEnabled(manifest) && index === 0 && page.sections.every((item) => ["hero", "custom_hero", "contact"].includes(item.type)) ? <HomeHighlights manifest={manifest} /> : null}</div>)}
+      {!startsWithHero ? <section className="page-intro"><h1>{page.title}</h1>{pageExcerpt ? <p>{pageExcerpt}</p> : null}</section> : null}
+      {!startsWithHero ? experienceHome : null}
+      {page.sections.map((section, index) => <div key={section.id}><SectionRegistry manifest={manifest} section={section} />{startsWithHero && index === 0 ? experienceHome : null}{path === "/" && manifest.experience?.id !== "school" && sampleContentEnabled(manifest) && index === 0 && page.sections.every((item) => ["hero", "custom_hero", "contact"].includes(item.type)) ? <HomeHighlights manifest={manifest} /> : null}</div>)}
       {featureContent}
-      <PageJourney manifest={manifest} path={path} />
+      {manifest.experience?.id === "school" ? null : <PageJourney manifest={manifest} path={path} />}
     </main>
   </SiteFrame>;
 }

@@ -53,8 +53,28 @@ export const records: Record<string, Array<Record<string, unknown>>> = {
   "payments/payment-methods": [{ id: "1", name: "Simulated payment method", description: "For layout testing only. No payment is processed." }],
 };
 
+const lawMockModules = new Set(["settings", "service_catalog", "team_management", "blog", "contact_management", "location_management", "seo_management"]);
+const lawMockRecords: Record<string, Array<Record<string, unknown>>> = {
+  "settings/business-profile": [{ slug: "profile", name: "Example Legal Studio", tagline: "A fictional firm for layout review.", email: "contact@example.test", phone: "+1 555 0100", address: "100 Example Street" }],
+  "service_catalog/services": [
+    { slug: "business-advice", name: "Business advice", description: "A fictional practice description used to review the reading layout.", scope: ["Company matters", "Commercial agreements"], process: ["Initial review", "Written next steps"], related_practitioners: ["alex-rivera"] },
+    { slug: "dispute-resolution", name: "Dispute resolution", description: "A fictional overview for reviewing long practice names and summaries.", scope: ["Early assessment", "Resolution planning"], related_practitioners: ["sam-chen"] },
+    { slug: "estate-planning", name: "Estate planning", description: "A fictional practice area for testing list rhythm and detail navigation.", related_practitioners: [] },
+  ],
+  "team_management/team-members": [
+    { slug: "alex-rivera", name: "Alex Rivera", role: "Lawyer · fictional profile", bio: "A sample biography for layout testing only.", credentials: ["Sample credential"], jurisdictions: ["Sample jurisdiction"], languages: ["English"] },
+    { slug: "sam-chen", name: "Sam Chen", role: "Lawyer · fictional profile", bio: "A second sample biography with enough text to test spacing on smaller screens.", credentials: [], jurisdictions: ["Sample jurisdiction"], languages: ["English", "Nepali"] },
+  ],
+  "blog/posts": [
+    { slug: "preparing-for-a-first-conversation", title: "Preparing for a first conversation", excerpt: "A fictional editorial summary for testing the insight hierarchy." },
+    { slug: "working-through-a-complex-decision", title: "Working through a complex decision", excerpt: "Sample copy for a longer article title and preview." },
+  ],
+  "seo_management/schema": [],
+  "settings/social-links": [],
+};
+
 export function mockModules() {
-  const requested = (process.env.CMS_MOCK_MODULES ?? "all").split(",").map((key) => key.trim()).filter(Boolean);
+  const requested = (process.env.CMS_MOCK_MODULES ?? (process.env.CMS_MOCK_EXPERIENCE === "law_firm" ? [...lawMockModules].join(",") : "all")).split(",").map((key) => key.trim()).filter(Boolean);
   const unknown = requested.filter((key) => key !== "all" && !catalog.some((module) => module.key === key));
   if (unknown.length) throw new Error(`Unknown public mock modules: ${unknown.join(", ")}`);
   return (catalog as Manifest["modules"]).filter((module) => requested.includes("all") || requested.includes(module.key));
@@ -62,8 +82,25 @@ export function mockModules() {
 
 export function mockManifest(hostname: string): Manifest {
   const modules = mockModules();
+  if (process.env.CMS_MOCK_EXPERIENCE === "law_firm") {
+    const name = "Example Legal Studio";
+    return {
+      schema_version: 1, version: 1,
+      experience: { id: "law_firm", version: 1, variant: "default", settings: {} },
+      site: { tenant_key: "local-mock", name, canonical_domain: hostname, active: true, access: "public" },
+      branding: {},
+      theme: { primary_color: "#665342", secondary_color: "#1d2422", accent_color: "#bd9f74", background_color: "#f3f0ea", surface_color: "#e8e4dc", text_color: "#1b211f", muted_text_color: "#555b57", content_width: "1280px", heading_font_family: "Georgia" },
+      pages: [{ path: "/", title: name, excerpt: "Fictional content for local visual review.", seo: {}, sections: [{ id: "law-mock-hero", type: "hero", title: "Clarity begins with a conversation.", body: "Fictional firm content for layout review. Replace every claim and photograph with approved tenant content.", props: { eyebrow: "Example Legal Studio", cta_label: "Send an enquiry", cta_href: "/contact" } }] }],
+      navigation: { main: [{ label: "Home", href: "/" }, { label: "About", href: "/about" }, { label: "Practice areas", href: "/services" }, { label: "People", href: "/team" }, { label: "Insights", href: "/blog" }, { label: "Contact", href: "/contact" }] },
+      footer: { text: "A fictional firm for local layout review. No legal services are offered." },
+      seo: { title: name, robots: "noindex, nofollow" }, hero: {}, modules,
+      features: publicFeatures.filter((feature) => modules.some((module) => module.key === feature.module)),
+    };
+  }
   return {
+    schema_version: 1,
     version: 1,
+    experience: { id: "legacy", version: 1, variant: "default", settings: {} },
     site: { tenant_key: "local-mock", name: site.name, canonical_domain: hostname, active: true, access: "public" },
     branding: site.branding, theme: site.theme, pages: site.pages,
     navigation: { main: [{ label: "Home", href: "/" }] },
@@ -74,6 +111,7 @@ export function mockManifest(hostname: string): Manifest {
 }
 
 export function mockRecords(moduleKey: string, resourceKey: string) {
+  if (process.env.CMS_MOCK_EXPERIENCE === "law_firm") return lawMockRecords[`${moduleKey}/${resourceKey}`] ?? [];
   const configured = records[`${moduleKey}/${resourceKey}`];
   if (configured) return configured;
   // Every public collection has useful list/detail fixtures out of the box.

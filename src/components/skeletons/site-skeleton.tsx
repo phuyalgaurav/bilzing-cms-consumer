@@ -6,7 +6,7 @@ function Block({ className = "" }: { className?: string }) {
 
 export function SiteSkeleton() {
   return <main className={styles.page} aria-busy="true" aria-describedby="site-loading-status">
-    <span id="site-loading-status" className={styles.status} aria-live="polite">Loading page content.</span>
+    <span id="site-loading-status" className={styles.status} aria-live="polite">Preparing the page layout.</span>
     <header className={styles.header} aria-hidden="true">
       <div className={styles.headerInner}>
         <Block className={styles.brand} />

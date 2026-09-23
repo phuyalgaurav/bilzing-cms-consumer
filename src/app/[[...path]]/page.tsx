@@ -9,6 +9,12 @@ import { resolvePublicFeature } from "@/lib/public-features";
 import { sectionUsesFeature } from "@/lib/section-features";
 import { siteNavigationLinks } from "@/lib/site-navigation";
 import { pagePurpose } from "@/lib/page-purpose";
+import { LawHome, type LawHomeData } from "@/experiences/law_firm/home";
+import { manifestResource } from "@/lib/public-features";
+import { lawFeatureDescription, lawFeatureTitle } from "@/experiences/law_firm/labels";
+import { loadSchoolHomeData } from "@/experiences/school/data";
+import { SchoolHome } from "@/experiences/school/home";
+import { isSchoolAboutPage } from "@/experiences/school/page-kind";
 
 export const dynamic = "force-dynamic";
 type PageProps = { params: Promise<{ path?: string[] }>; searchParams: Promise<{ preview?: string }> };
@@ -39,14 +45,16 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     const canonical = `https://${manifest.site.canonical_domain}${canonicalPath}`;
     const recordTitle = typeof featureRecord?.title === "string" ? featureRecord.title : typeof featureRecord?.name === "string" ? featureRecord.name : "";
     const recordDescription = typeof featureRecord?.excerpt === "string" ? featureRecord.excerpt : typeof featureRecord?.description === "string" ? featureRecord.description : "";
-    const title = page?.seo.title ?? page?.title ?? (recordTitle || feature?.title || manifest.seo.title);
-    const description = page?.seo.description ?? page?.excerpt ?? (recordDescription || feature?.description || manifest.seo.description);
+    const featureTitle = feature && manifest.experience?.id === "law_firm" ? lawFeatureTitle(feature) : feature?.title;
+    const title = page?.seo.title ?? page?.title ?? (recordTitle || featureTitle || manifest.seo.title);
+    const featureDescription = feature && manifest.experience?.id === "law_firm" ? lawFeatureDescription(feature) : feature?.description;
+    const description = page?.seo.description ?? page?.excerpt ?? (recordDescription || featureDescription || manifest.seo.description);
     return {
       title,
       description,
       alternates: { canonical: page?.seo.canonical_url ?? canonical },
-      robots: preview ? { index: false, follow: false, nocache: true } : page?.seo.robots ?? manifest.seo.robots,
-      referrer: preview ? "no-referrer" : undefined,
+      robots: manifest.preview ? { index: false, follow: false, nocache: true } : page?.seo.robots ?? manifest.seo.robots,
+      referrer: manifest.preview ? "no-referrer" : undefined,
       icons: manifest.seo.favicon_url ? { icon: manifest.seo.favicon_url } : undefined,
       openGraph: { title, description, url: canonical, siteName: manifest.site.name, images: page?.seo.og_image ? [{ url: page.seo.og_image, alt: title }] : undefined },
     };
@@ -89,7 +97,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   }
   const path = routePath((await params).path);
   const host = await requestHost();
-  if (!preview && manifest.site.canonical_domain && host !== manifest.site.canonical_domain) permanentRedirect(`https://${manifest.site.canonical_domain}${path}`);
+  if (!manifest.preview && manifest.site.canonical_domain && host !== manifest.site.canonical_domain) permanentRedirect(`https://${manifest.site.canonical_domain}${path}`);
   const page = manifest.pages.find((item) => item.path === path);
   if (!page) {
     const feature = resolvePublicFeature(manifest, path);
@@ -100,7 +108,8 @@ export default async function Page({ params, searchParams }: PageProps) {
         PublicFeaturePage({ manifest, feature }),
       ]);
       if (!featurePage) notFound();
-      return <FeaturePageRenderer manifest={manifest} path={path} purpose={pagePurpose(path, undefined, feature)} pageTitle={feature.title} breadcrumbTitle={feature.identifier ? routeLabel(feature.identifier) : feature.title} schemas={schemas} preview={preview} footer={footer} content={featurePage} />;
+      const featureTitle = manifest.experience?.id === "law_firm" ? lawFeatureTitle(feature) : feature.title;
+      return <FeaturePageRenderer manifest={manifest} path={path} purpose={pagePurpose(path, undefined, feature)} pageTitle={featureTitle} breadcrumbTitle={feature.identifier ? routeLabel(feature.identifier) : featureTitle} schemas={schemas} preview={preview} footer={footer} content={featurePage} />;
     }
     const redirects = await optionalRecords(manifest, "seo_management", "redirects");
     const match = redirects.find((record) => record.from_path === path);
@@ -122,5 +131,37 @@ export default async function Page({ params, searchParams }: PageProps) {
   const featureContent = pageFeature && !featureAlreadyPlaced
     ? <PublicFeaturePage manifest={manifest} feature={pageFeature} embedded includeRead={!readAlreadyPlaced} includeCreate={!createAlreadyPlaced} />
     : undefined;
-  return <ContentPageRenderer manifest={manifest} path={path} purpose={pagePurpose(path, page, pageFeature)} page={page} schemas={schemas} preview={preview} footer={footer} featureContent={featureContent} />;
+  let experienceHome: React.ReactNode;
+  if (path === "/" && manifest.experience?.id === "law_firm") {
+    const collections = [
+      ["service_catalog", "services", "practices"],
+      ["team_management", "team-members", "lawyers"],
+      ["blog", "posts", "insights"],
+    ] as const;
+    const [practices, lawyers, insights] = await Promise.all(collections.map(([moduleKey, resourceKey]) =>
+      manifestResource(manifest, moduleKey, resourceKey, "read") && !page.sections.some((section) => sectionUsesFeature(section, moduleKey, resourceKey))
+        ? optionalRecords(manifest, moduleKey, resourceKey)
+        : Promise.resolve([]),
+    ));
+    const data: LawHomeData = {
+      practices, lawyers, insights,
+      showPractices: !page.sections.some((section) => sectionUsesFeature(section, "service_catalog", "services")),
+      showLawyers: !page.sections.some((section) => sectionUsesFeature(section, "team_management", "team-members")),
+      showInsights: !page.sections.some((section) => sectionUsesFeature(section, "blog", "posts")),
+    };
+    experienceHome = <LawHome manifest={manifest} data={data} />;
+  }
+  if (path === "/" && manifest.experience?.id === "school") {
+    experienceHome = <SchoolHome manifest={manifest} data={await loadSchoolHomeData(manifest, page)} />;
+  }
+  const contentClassName = manifest.experience?.id === "school" && isSchoolAboutPage(path, page.title)
+    ? "school-about-page"
+    : manifest.experience?.id === "school" && pageFeature?.module === "blog" && pageFeature.read === "notices"
+      ? "school-notices-authored-page"
+      : manifest.experience?.id === "school" && pageFeature?.module === "document_management" && pageFeature.read === "publications"
+        ? "school-publications-authored-page"
+        : manifest.experience?.id === "school"
+          ? "school-authored-page"
+          : undefined;
+  return <ContentPageRenderer manifest={manifest} path={path} purpose={pagePurpose(path, page, pageFeature)} page={page} schemas={schemas} preview={preview} footer={footer} featureContent={featureContent} experienceHome={experienceHome} contentClassName={contentClassName} />;
 }

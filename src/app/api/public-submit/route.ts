@@ -6,6 +6,12 @@ const apiUrl = (process.env.CMS_API_URL ?? "http://localhost:8000").replace(/\/$
 type PublicResource = { key?: string; public_endpoint?: string; public_create?: boolean; public_create_fields?: string[] };
 type PublicModule = { key?: string; resources?: PublicResource[] };
 
+function requestCookie(request: Request, name: string) {
+  const raw = request.headers.get("cookie")?.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${name}=`))?.slice(name.length + 1);
+  if (!raw) return undefined;
+  try { return decodeURIComponent(raw); } catch { return undefined; }
+}
+
 export async function POST(request: Request) {
   try {
   const hostname = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "").split(":", 1)[0].toLowerCase();
@@ -16,8 +22,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ detail: "The submission is incomplete." }, { status: 400 });
   }
 
-  const accessToken = request.headers.get("cookie")?.match(/(?:^|;\s*)bilzing_site_access=([^;]+)/)?.[1];
-  const manifestResponse = await cmsFetch(`${apiUrl}/api/v1/public/site-manifest/?hostname=${encodeURIComponent(hostname)}`, {
+  const accessToken = requestCookie(request, "bilzing_site_access");
+  const previewToken = requestCookie(request, "bilzing_site_preview");
+  const manifestQuery = new URLSearchParams({ hostname });
+  if (previewToken) manifestQuery.set("preview", previewToken);
+  const manifestResponse = await cmsFetch(`${apiUrl}/api/v1/public/site-manifest/?${manifestQuery}`, {
     headers: accessToken ? { "X-Site-Access": accessToken } : undefined,
     cache: "no-store",
     signal: AbortSignal.timeout(8000),
@@ -35,7 +44,7 @@ export async function POST(request: Request) {
 
   const response = await cmsFetch(`${apiUrl}${resource.public_endpoint}`, {
     method: "POST",
-    headers: { "content-type": "application/json", "X-Tenant-Key": manifest.site.tenant_key },
+    headers: { "content-type": "application/json", "X-Tenant-Key": manifest.site.tenant_key, ...(previewToken ? { "X-Site-Preview": previewToken } : {}) },
     body: JSON.stringify(body.payload),
     cache: "no-store",
     signal: AbortSignal.timeout(12000),
@@ -48,7 +57,28 @@ export async function POST(request: Request) {
     const messages = Array.isArray(value) ? value.filter((item) => typeof item === "string") : typeof value === "string" ? [value] : [];
     return messages.map((message) => `${field === "detail" || field === "non_field_errors" ? "" : `${field.replaceAll("_", " ")}: `}${message}`);
   }).join(" ") : "";
-  return NextResponse.json({ detail: response.status >= 500 ? "The service is temporarily unavailable. Please try again shortly." : details || "Please check your details and try again." }, { status: response.status });
+  const responseBody: { detail: string; retry_after_seconds?: number } = {
+    detail: response.status >= 500 ? "The service is temporarily unavailable. Please try again shortly." : details || "Please check your details and try again.",
+  };
+  const responseHeaders = new Headers();
+  if (response.status === 429) {
+    const upstreamRetry = response.headers.get("Retry-After");
+    const retryFromHeader = upstreamRetry && /^\d+$/.test(upstreamRetry) ? Number(upstreamRetry) : 0;
+    const rateLimit = error?.rate_limit && typeof error.rate_limit === "object" && !Array.isArray(error.rate_limit)
+      ? error.rate_limit as Record<string, unknown>
+      : null;
+    const retryFromBody = typeof rateLimit?.retry_after_seconds === "number" ? rateLimit.retry_after_seconds : 0;
+    const retryAfter = Math.min(86400, Math.max(0, Math.ceil(retryFromHeader || retryFromBody)));
+    if (retryAfter > 0) {
+      responseBody.retry_after_seconds = retryAfter;
+      responseHeaders.set("Retry-After", String(retryAfter));
+    }
+    for (const header of ["X-RateLimit-Scope", "X-RateLimit-Limit"]) {
+      const value = response.headers.get(header);
+      if (value) responseHeaders.set(header, value);
+    }
+  }
+  return NextResponse.json(responseBody, { status: response.status, headers: responseHeaders });
   } catch {
     return NextResponse.json({ detail: "We could not confirm delivery. Please check your connection before trying again." }, { status: 502 });
   }

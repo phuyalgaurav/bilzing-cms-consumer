@@ -5,5 +5,7 @@
 @import "./styles/editorial.css";
 @import "./styles/states.css";
 @import "./styles/experiences.css";
+@import "../experiences/school/school.css";
+@import "../experiences/law_firm/law-firm.css";
 @import "./styles/commerce.css";
 @import "./styles/presentations.css";

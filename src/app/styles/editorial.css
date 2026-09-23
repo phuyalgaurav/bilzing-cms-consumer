@@ -77,14 +77,14 @@ body::before { opacity: .018; }
 .card-copy h3 { font-size: clamp(1.55rem, 2.7vw, 2.45rem); }
 .item-index, .card-kicker, .record-meta { font-size: .62rem; letter-spacing: .16em; }
 .text-link, .feature-detail-link { margin-top: 22px; font-size: .67rem; letter-spacing: .12em; text-transform: uppercase; }
-.prose { max-width: 980px; padding-block: clamp(56px, 8vw, 96px); }
+.prose { max-width: 980px; padding-block: clamp(24px, 4vw, 56px); }
 .prose h2 { max-width: 820px; }
 .prose > p:not(.eyebrow) { max-width: 600px; font-size: 1.1rem; }
 .faq-section { padding-block: clamp(52px, 8vw, 92px); }
 .faq-list, .feature-faq-list, .location-list, .schedule-list, .menu-list { border-top-color: color-mix(in srgb, var(--text-color) 18%, transparent); }
 .faq-item, .feature-faq-list details, .location, .schedule-list article, .menu-list article { border-bottom-color: color-mix(in srgb, var(--text-color) 18%, transparent); }
 .faq-item summary, .feature-faq-list summary { padding-block: 28px; font-family: var(--heading-font-family), Georgia, serif; font-size: clamp(1.3rem, 2.2vw, 2rem); font-weight: 500; }
-.standalone-media { min-height: 0; max-height: 680px; border-radius: 0; }
+.standalone-media { min-height: 0; border-radius: 0; }
 .cta { margin-inline: calc((var(--content-gutter) / 2) * -1); padding: clamp(56px, 8vw, 96px) clamp(32px, 8vw, 96px); border-radius: 0; background: var(--secondary-color); }
 .cta h2 { max-width: 900px; }
 .form-section { padding: clamp(40px, 7vw, 100px) 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent); border-radius: 0; background: transparent; }

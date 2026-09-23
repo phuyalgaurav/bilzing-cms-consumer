@@ -27,6 +27,123 @@
 .site-presentation-community :is(.editorial-grid, .feature-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .site-presentation-community :is(.editorial-card, .feature-card) { min-height: 0; }
 
+/* School is an experience, not just another module preset. Keep its
+   composition isolated so changing it cannot restyle legacy tenants. */
+.site-experience-school { --section-spacing: clamp(64px, 8vw, 112px); }
+.site-experience-law_firm { --section-spacing: clamp(72px, 9vw, 136px); --border-radius: 0; --card-radius: 0; --media-radius: 0; }
+.site-experience-law_firm .page-intro h1, .site-experience-law_firm .section-heading h2, .site-experience-law_firm .prose h2 { letter-spacing: -.055em; font-family: var(--heading-font-family); }
+.site-experience-law_firm .law-practice-list { border-top: 1px solid color-mix(in srgb, var(--text-color) 28%, transparent); }
+.site-experience-law_firm .law-practice-list article { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 24px; padding: 28px 0; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent); }
+.site-experience-law_firm .law-practice-list article > span { color: var(--primary-color); font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+.site-experience-law_firm .law-practice-list h3 { margin: 0; font-size: clamp(1.45rem, 2.6vw, 2.35rem); }
+.site-experience-law_firm .law-practice-list p { max-width: 60ch; margin: 10px 0 0; color: var(--muted-text-color); }
+.site-experience-law_firm .law-people .editorial-card { background: transparent; border-top: 1px solid color-mix(in srgb, var(--text-color) 28%, transparent); border-radius: 0; }
+@media (max-width: 700px) { .site-experience-law_firm .law-practice-list article { grid-template-columns: 32px 1fr; gap: 12px; } .site-experience-law_firm .law-practice-list .text-link { grid-column: 2; } }
+.site-experience-clinic { --section-spacing: clamp(60px, 7vw, 108px); --card-radius: 18px; --media-radius: 18px; }
+.site-experience-clinic .clinic-service-list { border-top: 2px solid color-mix(in srgb, var(--primary-color) 38%, transparent); }
+.site-experience-clinic .clinic-service-list article { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 24px; padding: 28px 0; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 15%, transparent); }
+.site-experience-clinic .clinic-service-list article > span { color: var(--primary-color); font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+.site-experience-clinic .clinic-service-list h3 { margin: 0; font-size: clamp(1.35rem, 2.2vw, 2rem); }
+.site-experience-clinic .clinic-service-list p { max-width: 58ch; margin: 10px 0 0; color: var(--muted-text-color); }
+.site-experience-clinic .clinic-clinicians .editorial-card { overflow: hidden; border: 1px solid color-mix(in srgb, var(--primary-color) 18%, transparent); }
+@media (max-width: 700px) { .site-experience-clinic .clinic-service-list article { grid-template-columns: 32px 1fr; gap: 12px; } .site-experience-clinic .clinic-service-list .text-link { grid-column: 2; } }
+.site-experience-hotel { --section-spacing: clamp(72px, 9vw, 132px); --card-radius: 0; --media-radius: 0; }
+.site-experience-hotel .hotel-room-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.site-experience-hotel .hotel-room-card { overflow: hidden; background: var(--surface-color); border: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent); }
+.site-experience-hotel .hotel-room-card .media-wrap, .site-experience-hotel .hotel-room-card .media-placeholder { aspect-ratio: 4 / 3; }
+.site-experience-hotel .hotel-room-card .card-copy { padding: 24px; }
+.site-experience-hotel .hotel-room-card h3 { margin: 0; font-size: clamp(1.4rem, 2.4vw, 2.25rem); }
+@media (max-width: 700px) { .site-experience-hotel .hotel-room-grid { grid-template-columns: 1fr; } }
+.site-experience-restaurant { --section-spacing: clamp(56px, 7vw, 104px); --card-radius: 10px; --media-radius: 10px; }
+.site-experience-restaurant .restaurant-menu-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; }
+.site-experience-restaurant .restaurant-menu-list article { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 16px 0; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 15%, transparent); }
+.site-experience-restaurant .restaurant-menu-list .media-wrap, .site-experience-restaurant .restaurant-menu-list .media-placeholder { aspect-ratio: 1; }
+.site-experience-restaurant .restaurant-item-heading { display: flex; gap: 12px; justify-content: space-between; align-items: baseline; }
+.site-experience-restaurant .restaurant-item-heading h3 { margin: 0; font-size: 1.15rem; }
+.site-experience-restaurant .restaurant-item-heading strong { color: var(--primary-color); white-space: nowrap; }
+.site-experience-restaurant .restaurant-menu-list article p { margin: 8px 0 0; color: var(--muted-text-color); font-size: .92rem; }
+@media (max-width: 800px) { .site-experience-restaurant .restaurant-menu-list { grid-template-columns: 1fr; } }
+.site-experience-retail { --section-spacing: clamp(64px, 8vw, 120px); --card-radius: 0; --media-radius: 0; }
+.site-experience-retail .retail-product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.site-experience-retail .retail-product-card { overflow: hidden; border: 1px solid color-mix(in srgb, var(--text-color) 17%, transparent); background: var(--surface-color); }
+.site-experience-retail .retail-product-card .media-wrap, .site-experience-retail .retail-product-card .media-placeholder { aspect-ratio: 1; }
+.site-experience-retail .retail-product-card .card-copy { padding: 18px; }
+.site-experience-retail .retail-product-heading { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; }
+.site-experience-retail .retail-product-heading h3 { margin: 0; font-size: 1.1rem; }
+.site-experience-retail .retail-product-heading strong { color: var(--primary-color); white-space: nowrap; }
+@media (max-width: 900px) { .site-experience-retail .retail-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .site-experience-retail .retail-product-grid { grid-template-columns: 1fr; } }
+.site-experience-services { --section-spacing: clamp(64px, 8vw, 116px); --card-radius: 14px; --media-radius: 14px; }
+.site-experience-services .service-catalog-list { border-top: 2px solid var(--primary-color); }
+.site-experience-services .service-catalog-list article { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 24px; align-items: start; padding: 26px 0; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 16%, transparent); }
+.site-experience-services .service-catalog-list article > span { font-weight: 800; color: var(--primary-color); letter-spacing: .1em; font-size: .75rem; }
+.site-experience-services .service-catalog-list h3 { margin: 0; font-size: clamp(1.3rem, 2.2vw, 2rem); }
+.site-experience-services .service-catalog-list p { max-width: 58ch; margin: 8px 0 0; color: var(--muted-text-color); }
+@media (max-width: 700px) { .site-experience-services .service-catalog-list article { grid-template-columns: 32px 1fr; gap: 12px; } .site-experience-services .service-catalog-list .button-secondary { grid-column: 2; justify-self: start; } }
+.site-experience-real_estate { --section-spacing: clamp(64px, 8vw, 120px); --card-radius: 0; --media-radius: 0; }
+.site-experience-real_estate .property-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.site-experience-real_estate .property-card { overflow: hidden; border: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent); background: var(--surface-color); }
+.site-experience-real_estate .property-card .media-wrap, .site-experience-real_estate .property-card .media-placeholder { aspect-ratio: 4 / 3; }
+.site-experience-real_estate .property-card .card-copy { padding: 20px; }
+.site-experience-real_estate .property-card h3 { margin: 0; font-size: clamp(1.25rem, 2.2vw, 2rem); }
+@media (max-width: 900px) { .site-experience-real_estate .property-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .site-experience-real_estate .property-grid { grid-template-columns: 1fr; } }
+.site-experience-portfolio { --section-spacing: clamp(72px, 10vw, 148px); --card-radius: 0; --media-radius: 0; }
+.site-experience-portfolio .portfolio-work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; }
+.site-experience-portfolio .portfolio-work-card { border-top: 2px solid var(--text-color); }
+.site-experience-portfolio .portfolio-work-card .media-wrap, .site-experience-portfolio .portfolio-work-card .media-placeholder { aspect-ratio: 16 / 10; }
+.site-experience-portfolio .portfolio-work-card .card-copy { padding-top: 18px; }
+.site-experience-portfolio .portfolio-work-card h3 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.6rem); letter-spacing: -.045em; }
+@media (max-width: 700px) { .site-experience-portfolio .portfolio-work-grid { grid-template-columns: 1fr; } }
+.site-experience-general_business { --section-spacing: clamp(64px, 8vw, 116px); }
+.site-experience-general_business .business-offer-list { border-top: 2px solid var(--primary-color); }
+.site-experience-general_business .business-offer-list article { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 24px; align-items: start; padding: 28px 0; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 16%, transparent); }
+.site-experience-general_business .business-offer-list article > span { color: var(--primary-color); font-weight: 800; font-size: .75rem; letter-spacing: .1em; }
+.site-experience-general_business .business-offer-list h3 { margin: 0; font-size: clamp(1.35rem, 2.3vw, 2.1rem); }
+.site-experience-general_business .business-offer-list p { max-width: 58ch; margin: 10px 0 0; color: var(--muted-text-color); }
+@media (max-width: 700px) { .site-experience-general_business .business-offer-list article { grid-template-columns: 32px 1fr; gap: 12px; } .site-experience-general_business .business-offer-list .button-secondary { grid-column: 2; justify-self: start; } }
+.site-experience-dentist { --section-spacing: clamp(60px, 7vw, 108px); --card-radius: 18px; --media-radius: 18px; }
+.site-experience-dentist .dental-treatment-list { border-top: 2px solid color-mix(in srgb, var(--primary-color) 42%, transparent); }
+.site-experience-dentist .dental-treatment-list article { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 24px; align-items: start; padding: 26px 0; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 15%, transparent); }
+.site-experience-dentist .dental-treatment-list article > span { color: var(--primary-color); font-weight: 800; font-size: .75rem; letter-spacing: .1em; }
+.site-experience-dentist .dental-treatment-list h3 { margin: 0; font-size: clamp(1.3rem, 2.2vw, 2rem); }
+.site-experience-dentist .dental-treatment-list p { max-width: 58ch; margin: 8px 0 0; color: var(--muted-text-color); }
+@media (max-width: 700px) { .site-experience-dentist .dental-treatment-list article { grid-template-columns: 32px 1fr; gap: 12px; } .site-experience-dentist .dental-treatment-list .button-secondary { grid-column: 2; justify-self: start; } }
+.site-experience-school .page-intro { max-width: 760px; }
+.site-experience-school .page-intro h1,
+.site-experience-school .section-heading h2,
+.site-experience-school .prose h2 { letter-spacing: -.045em; }
+.site-experience-school .features-section .editorial-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.site-experience-school .features-section .editorial-card { min-height: 220px; border-top: 3px solid var(--accent-color); background: var(--surface-color); }
+.site-experience-school .collection-posts .editorial-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.site-experience-school .collection-posts .media-wrap,
+.site-experience-school .collection-posts .media-placeholder { aspect-ratio: 4 / 3; }
+.site-experience-school .cta { border-top: 4px solid var(--accent-color); }
+.site-experience-school .school-programme-list { border-top: 1px solid color-mix(in srgb, var(--text-color) 24%, transparent); }
+.site-experience-school .school-programme { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 24px; align-items: start; padding: 26px 0; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 16%, transparent); }
+.site-experience-school .school-programme-index { color: var(--primary-color); font-size: .76rem; font-weight: 800; letter-spacing: .1em; }
+.site-experience-school .school-programme h3 { margin: 0; font-size: clamp(1.35rem, 2.4vw, 2.1rem); }
+.site-experience-school .school-programme-copy > p { max-width: 58ch; margin: 10px 0 0; color: var(--muted-text-color); }
+.site-experience-school .school-programme .record-meta { margin-top: 14px; }
+.site-experience-school .school-programme-detail-list { border-top: 1px solid color-mix(in srgb, var(--text-color) 24%, transparent); }
+.site-experience-school .school-programme-detail-list article { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 24px; padding: 28px 0; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 16%, transparent); }
+.site-experience-school .school-programme-detail-list article h2 { margin: 0; }
+.site-experience-school .school-programme-detail-list article > div > p { max-width: 62ch; color: var(--muted-text-color); }
+.site-experience-school .school-publication-list { border-top: 1px solid color-mix(in srgb, var(--text-color) 24%, transparent); }
+.site-experience-school .school-publication-list article { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 24px; padding: 26px 0; border-bottom: 1px solid color-mix(in srgb, var(--text-color) 16%, transparent); }
+.site-experience-school .school-publication-list article h2 { margin: 0; font-size: clamp(1.25rem, 2vw, 1.8rem); }
+.site-experience-school .school-publication-list article > div > p:not(.eyebrow) { max-width: 62ch; color: var(--muted-text-color); }
+@media (max-width: 760px) {
+  .site-experience-school .features-section .editorial-grid,
+  .site-experience-school .collection-posts .editorial-grid { grid-template-columns: 1fr; }
+  .site-experience-school .school-programme { grid-template-columns: 34px 1fr; gap: 12px; }
+  .site-experience-school .school-programme .text-link { grid-column: 2; }
+  .site-experience-school .school-programme-detail-list article { grid-template-columns: 34px 1fr; gap: 12px; }
+  .site-experience-school .school-programme-detail-list article .feature-detail-link { grid-column: 2; }
+  .site-experience-school .school-publication-list article { grid-template-columns: 34px 1fr; gap: 12px; }
+  .site-experience-school .school-publication-list article .feature-detail-link { grid-column: 2; }
+}
+
 @media (max-width: 1100px) {
   .site-presentation-catalog :is(.editorial-grid, .feature-grid, .product-card-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

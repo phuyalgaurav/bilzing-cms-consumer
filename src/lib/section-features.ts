@@ -11,6 +11,7 @@ const sectionFeatures: Record<string, SectionFeature> = {
   service: { module: "service_catalog", read: "services" },
   service_categories: { module: "service_catalog", read: "service-categories" },
   blog: { module: "blog", read: "posts" },
+  notices: { module: "blog", read: "notices" },
   news: { module: "blog", read: "posts" },
   authors: { module: "blog", read: "authors" },
   blog_categories: { module: "blog", read: "categories" },
@@ -26,6 +27,7 @@ const sectionFeatures: Record<string, SectionFeature> = {
   gallery: { module: "gallery", read: "gallery-items" },
   albums: { module: "gallery", read: "albums" },
   gallery_items: { module: "gallery", read: "gallery-items" },
+  publications: { module: "document_management", read: "publications" },
   projects: { module: "gallery", read: "projects" },
   portfolio: { module: "gallery", read: "projects" },
   locations: { module: "location_management", read: "locations" },
@@ -65,7 +67,11 @@ const sectionFeatures: Record<string, SectionFeature> = {
   subscription_form: { module: "subscription", create: "subscriptions" },
   event_registration: { module: "events", create: "registrations" },
   booking_form: { module: "booking", create: "appointments" },
-  admission_form: { module: "admissions", create: "applications" },
+  // The school admission form intentionally owns both the application fields
+  // and the programme list shown beside them. Marking both capabilities here
+  // prevents the generated feature page from appending a duplicate programme
+  // collection below an authored admissions page.
+  admission_form: { module: "admissions", read: "programs", create: "applications" },
   property_inquiry: { module: "property_listings", create: "property-inquiries" },
   order_form: { module: "orders", create: "orders" },
   payment_request: { module: "payments", create: "payment-requests" },
@@ -73,6 +79,11 @@ const sectionFeatures: Record<string, SectionFeature> = {
 
 export function sectionFeature(section: Section) {
   return sectionFeatures[section.type];
+}
+
+export function sectionCreateResourceKey(section: Section, hasReadResource: boolean) {
+  const configured = sectionFeature(section);
+  return configured?.create ?? (!hasReadResource ? section.resource : undefined);
 }
 
 export function sectionUsesFeature(section: Section, moduleKey: string, readKey?: string, createKey?: string) {
