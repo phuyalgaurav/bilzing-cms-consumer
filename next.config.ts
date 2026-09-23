@@ -5,9 +5,9 @@ if (mock && (process.env.CMS_MOCK_LOCAL !== "1" || process.env.CI || process.env
 }
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // A production verification build may run while `npm run local` keeps the
-  // shared runtime open. Never let it overwrite the active dev compiler state.
-  distDir: mock ? ".next-mock" : process.env.NODE_ENV === "production" ? ".next-build" : ".next",
+  // Vercel's Next.js adapter reads .next. Keep only local verification builds
+  // and the local mock runtime away from a running dev compiler.
+  distDir: mock ? ".next-mock" : process.env.VERCEL ? ".next" : process.env.NODE_ENV === "production" ? ".next-build" : ".next",
   turbopack: { root: process.cwd() },
 };
 export default nextConfig;
